@@ -7,6 +7,6 @@
     <string name="fav_undo">还原</string>
     <string name="fav_tab_recent">最近</string>
     <string name="fav_tab_favorites">收藏</string>
-    <string name="fav_empty">还没有收藏的诗歌。在歌词页右上角“更多”菜单选“收藏”即可加入。</string>
+    <string name="fav_empty">还没有收藏的诗歌。在歌词页上方点爱心即可加入。</string>
     <string name="fav_marked">已收藏</string>
 </resources>
