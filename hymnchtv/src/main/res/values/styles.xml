@@ -65,6 +65,11 @@
     </style>
 
     <!-- The overflow menu of the lyrics page: Body text from the type scale -->
+    <!-- Material's own menu background mixes in a cold elevation tint; this is the warm dialog surface with the card radius -->
+    <style name="Widget.Hymnal.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/popup_menu_bg</item>
+    </style>
+
     <style name="ThemeOverlay.Hymnal.LyricsMenu" parent="">
         <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Hymnal.Body</item>
         <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Hymnal.Body</item>

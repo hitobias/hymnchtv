@@ -21,7 +21,7 @@ import org.cog.hymnchtv.ui.player.GlassFrameLayout
 /**
  * Paints the lyrics page player card from [UiTokens] (visual redesign spec section 6): `surface` (the glass tint) card, `accent` play
  * disc, repeat and speed as `surfaceTone` chips, source selector as four chips (idle `surfaceRaised`/`onSurface`,
- * selected `surfaceTone`/`accent`, unavailable `disabledSurface`/disabled text colour; only the play disc is solid accent), seek bar `accent` over an
+ * selected `surfaceTone`/`onSurface` with an `accent` outline, unavailable `disabledSurface`/disabled text colour; only the play disc is solid accent), seek bar `accent` over an
  * `onSurfaceMuted` track at alpha 0.3.
  */
 object PlayerCardStyle {
@@ -71,15 +71,15 @@ object PlayerCardStyle {
         SOURCE_IDS.forEachIndexed { i, id ->
             val usable = available.getOrElse(i) { true }
             card.findViewById<TextView>(id).apply {
-                // Idle: borderless light chip; selected: surfaceTone with accent text; unavailable: disabled colours. No underline
-                background = chip(if (usable) tokens.surfaceRaised else tokens.disabledSurface, tokens.surfaceTone, density)
+                // Idle: borderless light chip; selected: surfaceTone with an accent outline (accent text would miss 4.5:1 there); unavailable: disabled colours. No underline
+                background = chip(if (usable) tokens.surfaceRaised else tokens.disabledSurface, tokens.surfaceTone, tokens.accent, density)
                 (this as? CompoundButton)?.buttonDrawable = null
                 gravity = Gravity.CENTER
                 paint.isUnderlineText = false
                 setTextColor(
                     ColorStateList(
                         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                        intArrayOf(tokens.accent, if (usable) tokens.onSurface else tokens.disabledOnSurface),
+                        intArrayOf(tokens.onSurface, if (usable) tokens.onSurface else tokens.disabledOnSurface),
                     ),
                 )
             }
@@ -118,14 +118,15 @@ object PlayerCardStyle {
         card.findViewById<View>(R.id.playback_speed).background = shape(tokens.surfaceTone, density)
     }
 
-    private fun chip(idle: Int, checked: Int, density: Float) = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_checked), shape(checked, density))
+    private fun chip(idle: Int, checked: Int, checkedStroke: Int, density: Float) = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_checked), shape(checked, density, checkedStroke))
         addState(intArrayOf(), shape(idle, density))
     }
 
-    private fun shape(color: Int, density: Float) = GradientDrawable().apply {
+    private fun shape(color: Int, density: Float, stroke: Int? = null) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = CHIP_RADIUS_DP * density
+        if (stroke != null) setStroke((2 * density).toInt(), stroke)
     }
 
     private fun tintCheck(box: CompoundButton, tokens: UiTokens, color: Int) {
