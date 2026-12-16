@@ -59,8 +59,8 @@
     <string name="c_chip_remove_action">从最近移除</string>
     <string name="c_set_next">设为下一首</string>
     <string name="c_search_title">搜索</string>
-    <string name="c_scope_current">当前来源：%1$s</string>
-    <string name="c_scope_all">全部</string>
+    <string name="c_scope_current">%1$s</string>
+    <string name="c_scope_all">全部诗歌本</string>
     <string name="c_search_empty_hint">输入诗名或部分歌词</string>
     <string name="c_search_loading">搜索中</string>
     <string name="c_search_status_count">找到 %1$d 首</string>
@@ -83,4 +83,8 @@
     <string name="c_search_empty_title">找不到相关诗歌</string>
     <string name="c_press_back_again">再按一次返回键退出</string>
     <string name="c_settings_update_desc">设置（有可用更新）</string>
+    <string name="c_search_recent_title">最近搜索</string>
+    <string name="c_search_recent_clear">清除</string>
+    <string name="c_search_opened_title">最近打开</string>
+    <string name="c_history_removed">已从最近移除</string>
 </resources>

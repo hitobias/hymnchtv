@@ -147,8 +147,9 @@ class MainHost(private val activity: AppCompatActivity) {
         lastTopName = name
         val open = fm.backStackEntryCount > 0
         val fullPage = isFullPage(name)
-        // A full page has its own title bar (PageTitleBar) and takes the whole screen; the toolbar is the home page's top bar
-        activity.findViewById<View>(R.id.toolbar)?.visibility = if (fullPage) View.GONE else View.VISIBLE
+        // A full page or an overlay brings its own top row (title bar, search input) and takes the whole screen; the toolbar is the home page's top bar
+        val ownsTopRow = fullPage || isOverlay(name)
+        activity.findViewById<View>(R.id.toolbar)?.visibility = if (ownsTopRow) View.GONE else View.VISIBLE
         if (!open) activity.supportActionBar?.setTitle(R.string.app_title_main)
         activity.findViewById<View>(R.id.overlay_container)?.visibility = if (isOverlay(name)) View.VISIBLE else View.GONE
         // What is behind an overlay must not be reachable by TalkBack or the keyboard
@@ -158,7 +159,7 @@ class MainHost(private val activity: AppCompatActivity) {
                 if (hidden) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             group.descendantFocusability = if (hidden) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_AFTER_DESCENDANTS
         }
-        activity.findViewById<View>(R.id.viewMain)?.let { MainChrome.setFullPageShown(it, fullPage) }
+        activity.findViewById<View>(R.id.viewMain)?.let { MainChrome.setFullPageShown(it, ownsTopRow) }
         updateButtons()
         MainChrome.apply(activity, activity.getSharedPreferences(MainActivity.PREF_SETTINGS, Context.MODE_PRIVATE))
         if (closedOverlay != null) restoreFocus(closedOverlay)
@@ -180,7 +181,7 @@ class MainHost(private val activity: AppCompatActivity) {
     }
 
     private fun updateButtons() {
-        val onFullPage = isFullPage(topName())
+        val onFullPage = isFullPage(topName()) || isOverlay(topName())
         val buttons = activity.findViewById<View>(R.id.home_top_buttons) ?: return
         buttons.visibility = if (onFullPage) View.GONE else View.VISIBLE
         activity.findViewById<View>(R.id.home_settings_badge)?.visibility = if (updateBadge) View.VISIBLE else View.GONE

@@ -68,6 +68,11 @@ class HymnRow(val root: View) {
         ImageViewCompat.setImageTintList(action, ColorStateList.valueOf(colors.action))
     }
 
+    /** Lets the detail line run to [lines] lines (search snippets use two). */
+    fun setDetailLines(lines: Int) {
+        sub.maxLines = lines
+    }
+
     /** The 48dp row of the home page, where every dp counts. */
     fun compact() {
         root.minimumHeight = (COMPACT_DP * root.resources.displayMetrics.density).toInt()

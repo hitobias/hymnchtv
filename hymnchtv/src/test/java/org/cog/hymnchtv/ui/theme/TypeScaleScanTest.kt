@@ -26,7 +26,7 @@ class TypeScaleScanTest {
     private val touched = listOf(
         "layout/hymn_picker.xml", "layout-land/hymn_picker.xml", "layout/picker_part_books.xml", "layout/picker_part_keypad.xml",
         "layout/picker_part_open.xml", "layout/picker_part_preview.xml", "layout/picker_part_recent.xml",
-        "layout/fragment_search.xml", "layout/fragment_history.xml", "layout/row_search_result.xml", "layout/row_history.xml",
+        "layout/fragment_search.xml", "layout/fragment_history.xml", "layout/row_hymn.xml",
         "layout/row_history_header.xml", "layout/media_player_audio_ui.xml", "layout/media_select.xml", "layout/content_main.xml",
         "layout/activity_main_host.xml", "layout/fragment_home.xml", "layout/alert_dialog.xml", "layout/about.xml",
         "layout/rich_text_editor.xml",

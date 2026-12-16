@@ -4,12 +4,11 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.widget.PopupMenu
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
 import org.cog.hymnchtv.MainActivity
@@ -22,14 +21,22 @@ import org.cog.hymnchtv.notebook.Notebook
 import org.cog.hymnchtv.notebook.Outcome
 import org.cog.hymnchtv.notebook.data.entity.FavoriteEntity
 import org.cog.hymnchtv.notebook.model.HymnKey
+import org.cog.hymnchtv.ui.page.PageCardDecoration
+import org.cog.hymnchtv.ui.page.PageInsets
+import org.cog.hymnchtv.ui.page.PagePalette
+import org.cog.hymnchtv.ui.page.PageTitleBar
+import org.cog.hymnchtv.ui.playlist.AddToPlaylistDialog
 import org.cog.hymnchtv.ui.playlist.PlaylistsTabController
+import org.cog.hymnchtv.ui.row.RowTitles
+import org.cog.hymnchtv.ui.theme.SystemBars
 import org.cog.hymnchtv.ui.titles.AssetHymnTitles
 import timber.log.Timber
 
 /**
- * Full-screen "History & favourites" page (over the tabs). The Recent tab lists the recently opened hymns: tap opens, the
- * trailing button or a swipe deletes, a long press asks first. The Favourites tab lists the favourites: tap opens, the
- * trailing star removes (with undo). The Playlists tab (D-1 F2) is run by [PlaylistsTabController].
+ * Full-screen "History & favourites" page (over the home page), painted from the home background ([PagePalette]). The Recent
+ * tab lists the recently opened hymns: tap opens; the trailing ⋮ or a long press opens a menu (add to a playlist, delete);
+ * a swipe deletes; every delete can be undone. The Favourites tab lists the favourites: tap opens, the trailing filled heart
+ * removes (with undo). The Playlists tab (D-1 F2) is run by [PlaylistsTabController].
  */
 class HistoryFragment : Fragment(R.layout.fragment_history) {
     private var list: RecyclerView? = null
@@ -48,19 +55,18 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
     private var loadGen = 0
     private var loadCall: Cancellable? = null
     private var snackbar: Snackbar? = null
+    private var palette: PagePalette? = null
+    private var titleBar: PageTitleBar? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val recycler = view.findViewById<RecyclerView>(R.id.history_list)
         list = recycler
         empty = view.findViewById(R.id.tv_history_empty)
-        adapter = HistoryAdapter(
-            onOpen = { open(it) },
-            onDelete = { delete(it) },
-            onLongPress = { confirmDelete(it) },
-        )
+        adapter = HistoryAdapter(onOpen = { open(it) }, onMenu = ::showMenu)
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
+        recycler.addItemDecoration(PageCardDecoration { _, position -> adapter.isLastInCard(position) })
         val swipe = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
             override fun onMove(rv: RecyclerView, h: RecyclerView.ViewHolder, t: RecyclerView.ViewHolder) = false
 
@@ -75,7 +81,10 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         }
         ItemTouchHelper(swipe).attachToRecyclerView(recycler)
         playlistsTab = PlaylistsTabController(this, view.findViewById(R.id.playlists_tab))
+        titleBar = view.findViewById(R.id.history_title_bar)
+        PageInsets.install(view.findViewById(R.id.history_root))
         setUpFavorites(view)
+        paint()
     }
 
     private fun setUpFavorites(view: View) {
@@ -85,6 +94,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         favoriteAdapter = FavoriteAdapter(onOpen = { openFavorite(it) }, onUnfavorite = { unfavorite(it) })
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = favoriteAdapter
+        recycler.addItemDecoration(PageCardDecoration { rv, position -> position == (rv.adapter?.itemCount ?: 0) - 1 })
 
         val tabBar = view.findViewById<TabLayout>(R.id.history_tabs)
         tabs = tabBar
@@ -122,8 +132,35 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
 
     override fun onStart() {
         super.onStart()
-        (activity as? AppCompatActivity)?.supportActionBar?.setTitle(R.string.c_history_title)
         reload()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Settings may have changed the background since this page was last shown
+        paint()
+    }
+
+    /** Re-reads the home background and repaints the title bar, tabs, lists and empty texts. */
+    private fun paint() {
+        val v = view ?: return
+        val pal = PagePalette.fromPrefs(prefs())
+        if (pal == palette) return
+        palette = pal
+        v.findViewById<View>(R.id.history_root).setBackgroundColor(pal.page)
+        titleBar?.apply(pal)
+        tabs?.apply {
+            setBackgroundColor(pal.page)
+            setTabTextColors(pal.muted, pal.onCard)
+            setSelectedTabIndicatorColor(pal.accent)
+        }
+        listOf(R.id.tv_history_empty, R.id.tv_favorites_empty).forEach { v.findViewById<TextView>(it).setTextColor(pal.muted) }
+        adapter.palette = pal
+        adapter.notifyDataSetChanged()
+        favoriteAdapter.palette = pal
+        favoriteAdapter.notifyDataSetChanged()
+        playlistsTab?.paint(pal)
+        activity?.let { SystemBars.styleIcons(it, pal.isDark, SystemBars.legacyNavColor(pal.isDark, pal.page, pal.onCard)) }
     }
 
     override fun onDestroyView() {
@@ -137,6 +174,8 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         favoritesList = null
         favoritesEmpty = null
         tabs = null
+        titleBar = null
+        palette = null
         playlistsTab?.release()
         playlistsTab = null
         super.onDestroyView()
@@ -156,6 +195,11 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         adapter.submitList(HistoryAdapter.group(requireContext(), records, System.currentTimeMillis()))
         recentIsEmpty = records.isEmpty()
         refreshVisibility()
+        RowTitles.load(requireContext(), records.map(HistoryActions::refOf)) { titles ->
+            if (list == null) return@load
+            adapter.titles = titles
+            adapter.notifyDataSetChanged()
+        }
     }
 
     // ---- favourites ----
@@ -182,7 +226,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
     private fun buildFavoriteRows(appContext: Context, gen: Int, variant: org.cog.hymnchtv.lyrics.HantVariant?, entities: List<FavoriteEntity>) {
         AppExecutors.io("favorites-titles") {
             val titles = AssetHymnTitles.from(appContext, variant)
-            val rows = FavoriteRows.build(entities) { ref -> titles.lookup(ref.book, ref.storedNo) }
+            val rows = FavoriteRows.build(entities) { ref -> titles.lookupFull(ref.book, ref.storedNo) }
             AppExecutors.MAIN.post { if (list != null && gen == loadGen) showFavorites(rows) }
         }
     }
@@ -253,6 +297,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
             if (list == null) return@delete
             if (deleted) {
                 show(shown.filterNot { sameRecord(it, record) })
+                offerUndo(record)
             } else {
                 // The row was already gone (or the delete failed): put the swiped row back, then reload so the list tells the truth
                 if (position != RecyclerView.NO_POSITION) adapter.notifyItemChanged(position)
@@ -261,16 +306,42 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         }
     }
 
+    /** "Removed from recent" with Undo, which writes the record back with its own time (a newer one stays, see [HistoryRestore]). */
+    private fun offerUndo(record: HistoryRecord) {
+        snackbar = view?.let { root ->
+            Snackbar.make(root, R.string.c_history_removed, Snackbar.LENGTH_LONG)
+                .setAction(R.string.fav_undo) {
+                    HistoryActions.restore(requireContext(), record) { if (list != null) reload() }
+                }
+                .also(Snackbar::show)
+        }
+    }
+
     /** Records are matched by what identifies them (book, number, time), not by object identity: a reload makes new objects. */
     private fun sameRecord(a: HistoryRecord, b: HistoryRecord) =
         a.hymnType == b.hymnType && a.hymnNo == b.hymnNo && a.timeStamp == b.timeStamp
 
-    private fun confirmDelete(record: HistoryRecord) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete)
-            .setMessage(getString(R.string.delete_history, record.toString()))
-            .setPositiveButton(R.string.delete) { _, _ -> delete(record) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+    private fun showMenu(record: HistoryRecord, anchor: View) {
+        PopupMenu(requireContext(), anchor).apply {
+            menu.add(0, MENU_PLAYLIST, 0, R.string.playlist_menu_add)
+            menu.add(0, MENU_DELETE, 1, R.string.delete)
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_PLAYLIST -> addToPlaylist(record)
+                    else -> delete(record)
+                }
+                true
+            }
+        }.show()
+    }
+
+    private fun addToPlaylist(record: HistoryRecord) {
+        val ref = HistoryActions.refOf(record)
+        HymnKey.ofOrNull(ref.book, ref.storedNo)?.let { AddToPlaylistDialog.show(childFragmentManager, it) }
+    }
+
+    private companion object {
+        const val MENU_PLAYLIST = 1
+        const val MENU_DELETE = 2
     }
 }

@@ -34,7 +34,7 @@ class PlaylistDetailViewModel(app: Application, private val handle: SavedStateHa
         /** The title source reads the lyrics script once, on first use (on the store's IO thread). */
         fun titleLookup(app: Application): suspend (HymnRef) -> String? {
             val titles by lazy { AssetHymnTitles.from(app, LyricsScript.hantVariant(app)) }
-            return { ref -> runCatching { titles.lookup(ref.book, ref.storedNo) }.getOrNull() }
+            return { ref -> runCatching { titles.lookupFull(ref.book, ref.storedNo) }.getOrNull() }
         }
     }
 }

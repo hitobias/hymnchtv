@@ -166,7 +166,10 @@ class JumpPanelFragment : DialogFragment(R.layout.panel_jump), PickerHost, Searc
     // ---- rendering ----
 
     private fun syncSearchContainer() {
-        searchContainer?.visibility = if (childFragmentManager.backStackEntryCount > 0) View.VISIBLE else View.GONE
+        val searching = childFragmentManager.backStackEntryCount > 0
+        searchContainer?.visibility = if (searching) View.VISIBLE else View.GONE
+        // The search page has its own back row, so the panel's title row steps aside
+        view?.findViewById<View>(R.id.jump_slot_row)?.visibility = if (searching) View.GONE else View.VISIBLE
     }
 
     private fun renderSlot() {
