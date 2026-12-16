@@ -90,8 +90,7 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-                <!-- Shown while this hymn is a favourite; the row gravity keeps it at the end when meter_key is gone -->
-                <!-- Shown while this hymn has notes (D-1 F1); next to the favourite star -->
+                <!-- Shown while this hymn has notes (D-1 F1) -->
                 <ImageView
                     android:id="@+id/notes_mark"
                     android:layout_width="20dp"
@@ -99,14 +98,6 @@
                     android:layout_marginEnd="6dp"
                     android:contentDescription="@string/notes_marked"
                     android:src="@drawable/ic_sym_article"
-                    android:visibility="gone" />
-
-                <ImageView
-                    android:id="@+id/favorite_star"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@string/fav_marked"
-                    android:src="@drawable/ic_sym_star"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -175,21 +166,22 @@
             android:contentDescription="@string/home"
             android:src="@drawable/ic_sym_home" />
         <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/btn_share"
+            android:id="@+id/btn_favorite"
             style="@style/LyricsChromeButton"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:contentDescription="@string/c_lyrics_share"
-            android:src="@drawable/ic_sym_share" />
+            android:contentDescription="@string/fav_add"
+            android:enabled="false"
+            android:src="@drawable/ic_sym_favorite_border" />
         <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/btn_lyrics_media"
+            android:id="@+id/btn_add"
             style="@style/LyricsChromeButton"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:contentDescription="@string/c_lyrics_media"
-            android:src="@drawable/ic_sym_add_link" />
+            android:contentDescription="@string/c_lyrics_add"
+            android:src="@drawable/ic_sym_queue_music" />
         <!-- "Aa" stays a word (it is the icon); TalkBack reads the panel name -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_aa"

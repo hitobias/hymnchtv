@@ -222,6 +222,15 @@ class FavoriteControllerTest {
     }
 
     @Test
+    fun onlyThePageOfTheCurrentHymnMayToggle() = runTest {
+        val h = Harness(this)
+        h.controller.onHymnChanged(HymnTypes.DB, 1)
+        runCurrent()
+        assertThat(h.controller.canToggle(HymnTypes.DB, 1)).isTrue()
+        assertThat(h.controller.canToggle(HymnTypes.DB, 2)).isFalse()
+    }
+
+    @Test
     fun toggleSetsExactlyWhatTheMenuSays() = runTest {
         val h = Harness(this)
         h.mem.setFavorite(k1, true)
