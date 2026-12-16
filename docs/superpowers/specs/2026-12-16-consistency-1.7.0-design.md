@@ -46,3 +46,8 @@
 - 純邏輯先寫失敗的 JVM 測試（HomeFit、RecentSearches、fullTitleOf、記錄復原、SheetState）。受影響的插樁測試更新步驟，不放寬行為斷言；列表見 `tools/affected-tests.sh`。
 - 協調者整合後，api34b 跑受影響＋快速組；api24b 冒煙。截圖檢查：411×731 與 411×891、淺／深背景、照片背景、字級 1.3、橫向、平板寬度。
 - 版本 1.7.0（versionCode 107000）、三語 changelog。走 PR → 合併 master → `tools/release.sh 1.7.0`。
+
+## rev 2（Codex 第 1 輪：P1×1、P2×2，已納入）
+- B5：刪兩個 id 的同一個 commit 必須重構 `MediaGuiController` 與 `PlayerCardStyle`（兩者現在無條件 findViewById）。
+- 詩名規則：清單、首頁預覽、歌詞頁首、播放卡一律用第 2 行原樣；「（英n）」只出現在歌詞頁韻律行與首頁預覽的說明行。
+- A3 復原：若同一首在 Snackbar 期間已重新開啟（有較新的 timestamp），不得以舊記錄覆寫。
