@@ -61,7 +61,7 @@ class KeypadSizer(
         }
         val portrait = views.root.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         // The fixed part is always measured as if the layout were not compact, so the plan never feeds back on itself
-        if (compactApplied) fixedPx += (HomeFit.COMPACT_SAVING_DP * density).toInt()
+        if (isLaidOutCompact(density)) fixedPx += (HomeFit.COMPACT_SAVING_DP * density).toInt()
         val plan = HomeFit.plan(
             HomeFit.Input(
                 availableDp = (viewport.height - chromePx) / density,
@@ -92,6 +92,10 @@ class KeypadSizer(
     }
 
     private var compactApplied = false
+
+    /** What the measured heights reflect: right after [setCompact] the old spacing is still on screen until the next layout. */
+    private fun isLaidOutCompact(density: Float): Boolean =
+        views.actionArea.top - views.keypadArea.bottom < (COMPACT_GAP_DP + NORMAL_GAP_DP) / 2 * density
 
     /** Tightens the gaps (8 to 4dp) and the preview's top and bottom padding (10 to 2dp): [HomeFit.COMPACT_SAVING_DP] in all. */
     private fun setCompact(compact: Boolean, density: Float) {
