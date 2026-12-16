@@ -94,7 +94,7 @@ class HomeLayoutTest {
             }
             scenario.onActivity { a ->
                 val item = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).getChildAt(0)
-                for (id in listOf(R.id.tv_recent_label_item, R.id.tv_recent_when)) {
+                for (id in listOf(R.id.row_title, R.id.row_sub)) {
                     val t = item.findViewById<android.widget.TextView>(id)
                     assertWithMessage("recent text ${t.text}").that(t.layout.getEllipsisCount(0)).isEqualTo(0)
                     assertThat(t.text.toString()).isNotEmpty()

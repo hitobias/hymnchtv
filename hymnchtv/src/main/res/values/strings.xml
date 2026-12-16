@@ -261,7 +261,7 @@
     <!--  background color -->
 
     <!-- Theme -->
-    <string name="theme_menu">Appearance</string>
+    <string name="theme_menu">Theme</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="score_color_change">NMN color change</string>
