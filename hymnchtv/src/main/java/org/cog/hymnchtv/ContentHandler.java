@@ -61,6 +61,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Pair;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
@@ -1248,11 +1249,13 @@ public class ContentHandler extends BaseActivity implements JumpHost {
         // Shown in the reader's lyrics script; mHymnInfo (with number and note) stays Simplified because file names and searches derive from it
         final HantVariant variant = LyricsScript.hantVariant(this);
         // The card shows the full title as the lyrics page does (category in, no "(英n)" note); the fallbacks keep the old text
-        final String fullTitle = AssetHymnTitles.from(this, variant).lookupFull(mHymnType, mHymnNo);
-        final String hymnInfo = fullTitle != null ? fullTitle : (variant == null) ? mHymnInfo : getHymnInfo(variant);
-        AppExecutors.ioThenMain("hymn-media-state", this, () -> getHymnMediaState(hymnType, hymnNo), isAvailable -> {
+        final String fallbackInfo = (variant == null) ? mHymnInfo : getHymnInfo(variant);
+        AppExecutors.ioThenMain("hymn-media-state", this, () -> {
+            String fullTitle = AssetHymnTitles.from(this, variant).lookupFull(hymnType, hymnNo);
+            return new Pair<>(fullTitle != null ? fullTitle : fallbackInfo, getHymnMediaState(hymnType, hymnNo));
+        }, info -> {
             if (hymnNo == mHymnNo && hymnType.equals(mHymnType)) {
-                mMediaGuiController.initHymnInfo(hymnInfo, isAvailable);
+                mMediaGuiController.initHymnInfo(info.first, info.second);
             }
         }, () -> { });
     }

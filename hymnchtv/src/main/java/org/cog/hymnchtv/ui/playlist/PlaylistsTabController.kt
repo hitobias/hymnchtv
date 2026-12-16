@@ -68,7 +68,7 @@ class PlaylistsTabController(private val host: Fragment, private val root: View)
     }
 
     private fun render(state: PlaylistsState) {
-        adapter.submitList(state.rows)
+        adapter.submitList(state.rows) { adapter.notifyItemRangeChanged(0, adapter.itemCount) }
         empty.setText(if (state.loadFailed) R.string.playlist_error else R.string.playlist_empty_list)
         empty.visibility = if (!state.loading && state.rows.isEmpty()) View.VISIBLE else View.GONE
         if (state.message != null) {

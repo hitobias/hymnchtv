@@ -21,8 +21,10 @@
         android:gravity="center_horizontal"
         android:minWidth="48dp"
         android:orientation="vertical"
-        android:paddingHorizontal="4dp"
-        android:paddingVertical="2dp">
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
 
         <TextView
             android:id="@+id/row_book"

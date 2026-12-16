@@ -103,6 +103,7 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         bindScope(v)
         paint(v)
         v.input.setText(vm.query)
+        v.clear.visibility = if (vm.query.isEmpty()) View.GONE else View.VISIBLE
         v.input.doAfterTextChanged { text ->
             handler.removeCallbacksAndMessages(null)
             val typed = text?.toString().orEmpty()

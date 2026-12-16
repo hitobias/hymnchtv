@@ -24,7 +24,7 @@ object HistoryActions {
     fun delete(context: Context, record: HistoryRecord, onDone: (Boolean) -> Unit) {
         val appContext = context.applicationContext
         AppExecutors.io("history-delete") {
-            val deleted = DatabaseBackend.getInstance(appContext).deleteHymnHistory(record) == 1
+            val deleted = DatabaseBackend.getInstance(appContext).deleteHymnHistory(record) > 0
             AppExecutors.MAIN.post { onDone(deleted) }
         }
     }

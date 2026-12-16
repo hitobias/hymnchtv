@@ -192,7 +192,10 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
 
     private fun show(records: List<HistoryRecord>) {
         shown = records
-        adapter.submitList(HistoryAdapter.group(requireContext(), records, System.currentTimeMillis()))
+        // Every row again: the card's corners and divider depend on the position, which the diff does not compare
+        adapter.submitList(HistoryAdapter.group(requireContext(), records, System.currentTimeMillis())) {
+            adapter.notifyItemRangeChanged(0, adapter.itemCount)
+        }
         recentIsEmpty = records.isEmpty()
         refreshVisibility()
         RowTitles.load(requireContext(), records.map(HistoryActions::refOf)) { titles ->
@@ -234,7 +237,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
     private fun showFavorites(rows: List<FavoriteRow>, emptyText: Int = R.string.fav_empty) {
         (favoritesEmpty as? TextView)?.setText(emptyText)
         shownFavorites = rows
-        favoriteAdapter.submitList(rows)
+        favoriteAdapter.submitList(rows) { favoriteAdapter.notifyItemRangeChanged(0, favoriteAdapter.itemCount) }
         favoritesIsEmpty = FavoriteRows.isEmpty(rows)
         refreshVisibility()
     }
