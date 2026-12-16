@@ -14,6 +14,8 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
+import org.hamcrest.CoreMatchers.allOf
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import org.cog.hymnchtv.MainActivity
@@ -77,7 +79,7 @@ class SearchFragmentTest {
         val list = waitForResults(scenario)
         val target = HymnRef(HymnTypes.YB, 276)
         assertThat(list.map { it.ref }).contains(target)
-        onView(withText(HymnLabels.headline(ctx, target))).perform(click())
+        onView(allOf(withId(R.id.row_no), withText(HymnLabels.numberText(ctx, target)), isDescendantOfA(withId(R.id.search_results)))).perform(click())
         FragmentHost.eventually {
             val rec = DatabaseBackend.getInstance(ctx).historyRecords.first()
             assertThat(rec.hymnType).isEqualTo(HymnTypes.YB)
@@ -141,9 +143,32 @@ class SearchFragmentTest {
         assertThat(list.first().ref).isEqualTo(HymnRef(HymnTypes.DB, 1))
     }
 
-    @Test @QuickTest fun backClosesTheSearchPageAndShowsTheTitleOfThePage() = PickerTestSupport.launch { scenario ->
+    @Test fun recentSearchesAreOfferedBeforeTyping() {
+        val prefs = ctx.getSharedPreferences(MainActivity.PREF_SETTINGS, android.content.Context.MODE_PRIVATE)
+        RecentSearches.save(prefs, listOf("祂的計劃", "榮耀"))
+        try {
+            PickerTestSupport.launch {
+                openSearch()
+                onView(withText("榮耀")).check(matches(isDisplayed()))
+                onView(withText("祂的計劃")).perform(click())
+                onView(withId(R.id.search_input)).check(matches(withText("祂的計劃")))
+            }
+        } finally {
+            prefs.edit().remove(RecentSearches.PREF_KEY).commit()
+        }
+    }
+
+    @Test fun theBackArrowOfThePageClosesIt() = PickerTestSupport.launch {
         openSearch()
-        scenario.onActivity { a -> assertThat(a.supportActionBar?.title?.toString()).isEqualTo(a.getString(R.string.c_search_title)) }
+        onView(withId(R.id.search_back)).perform(click())
+        onView(withId(R.id.search_input)).check(doesNotExist())
+        onView(withId(R.id.tv_entry)).check(matches(isDisplayed()))
+    }
+
+    @Test @QuickTest fun backClosesTheSearchPageWhichBringsItsOwnTopRow() = PickerTestSupport.launch { scenario ->
+        openSearch()
+        onView(withId(R.id.search_back)).check(matches(isDisplayed()))
+        scenario.onActivity { a -> assertThat(a.findViewById<View>(R.id.toolbar).visibility).isEqualTo(View.GONE) }
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         onView(withId(R.id.search_input)).check(doesNotExist())
         onView(withId(R.id.tv_entry)).check(matches(isDisplayed()))

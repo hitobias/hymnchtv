@@ -50,7 +50,7 @@ class MainHostTest {
 
     @Test
     @QuickTest
-    fun startsOnTheHomePageWithTheTopBarEntries() = launch { scenario ->
+    fun startsOnTheHomePageWithTheSettingsEntryAndTheContentsButton() = launch { scenario ->
         onView(withId(R.id.tv_entry)).check(matches(isDisplayed()))
         onView(withId(R.id.btn_toc)).check(matches(isDisplayed()))
         onView(withId(R.id.btn_home_settings)).check(matches(isDisplayed()))
@@ -114,9 +114,9 @@ class MainHostTest {
     }
 
     @Test
-    fun theHomeTopBarHoldsOnlyContentsAndSettings() = launch { scenario ->
+    fun theHomeTopBarHoldsOnlyTheSettingsButton() = launch { scenario ->
         scenario.onActivity { a ->
-            assertThat(a.findViewById<View>(R.id.home_top_buttons).let { (it as android.view.ViewGroup).childCount }).isEqualTo(2)
+            assertThat(a.findViewById<View>(R.id.home_top_buttons).let { (it as android.view.ViewGroup).childCount }).isEqualTo(1)
         }
     }
 
