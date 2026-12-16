@@ -36,7 +36,7 @@ class FavoriteStringsTest {
     @Test
     fun emptyHintMatchesSpecVerbatim() {
         assertThat(load("values-b+zh+Hant")["fav_empty"]).isEqualTo("還沒有收藏的詩歌。在歌詞頁上方點愛心即可加入。")
-        assertThat(load("values-zh")["fav_empty"]).isEqualTo("还没有收藏的诗歌。在歌词页上方点爱心即可加入。")
+        assertThat(load("values-zh")["fav_empty"]).isEqualTo("还没有收藏的诗歌。在歌词页上方点心形按钮即可加入。")
         assertThat(load("values")["fav_empty"]).isEqualTo("No favourites yet. On a lyrics page, tap the heart at the top to add one.")
     }
 
