@@ -26,7 +26,7 @@ class AssetHymnTitles(
     override fun lookup(hymnType: String, hymnNo: Int): String? = textOf(hymnType, hymnNo)?.let(::titleOf)
 
     /** The title as the lyrics page shows it (category included, no English note); lists use this one (1.7.0). */
-    fun lookupFull(hymnType: String, hymnNo: Int): String? = textOf(hymnType, hymnNo)?.let(::fullTitleOf)
+    override fun lookupFull(hymnType: String, hymnNo: Int): String? = textOf(hymnType, hymnNo)?.let(::fullTitleOf)
 
     private fun textOf(hymnType: String, hymnNo: Int): String? {
         val path = lyricsPath(hymnType, hymnNo) ?: return null

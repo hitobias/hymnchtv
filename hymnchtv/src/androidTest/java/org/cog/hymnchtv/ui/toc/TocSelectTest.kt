@@ -54,8 +54,8 @@ class TocSelectTest {
         }
     }
 
-    @Test fun contentsPageOpenedFromTheTopBarIsLeftAndReopenedOnTheNewBook() = PickerTestSupport.launch { scenario ->
-        onView(withId(R.id.btn_home_toc)).perform(click())
+    @Test fun contentsPageOpenedFromTheHomeIsLeftAndReopenedOnTheNewBook() = PickerTestSupport.launch { scenario ->
+        onView(withId(R.id.btn_toc)).perform(click())
         onView(withId(R.id.toc_books)).check(matches(isDisplayed()))
         androidx.test.espresso.Espresso.pressBack()
         onView(withId(R.id.bs_xg)).perform(scrollTo(), click())
@@ -63,8 +63,8 @@ class TocSelectTest {
         FragmentHost.eventually { scenario.onActivity { a -> assertThat(selection(a)).isEqualTo(R.id.toc_book_xg to 0) } }
     }
 
-    @Test fun topBarContentsButtonAndHomeContentsButtonTakeTheSamePath() = PickerTestSupport.launch { scenario ->
-        onView(withId(R.id.btn_home_toc)).perform(click())
+    @Test fun homeContentsButtonOpensTheContentsPage() = PickerTestSupport.launch { scenario ->
+        onView(withId(R.id.btn_toc)).perform(click())
         FragmentHost.eventually {
             scenario.onActivity { a ->
                 assertThat(a.supportFragmentManager.getBackStackEntryAt(0).name).isEqualTo(org.cog.hymnchtv.ui.host.MainHost.TAG_TOC)

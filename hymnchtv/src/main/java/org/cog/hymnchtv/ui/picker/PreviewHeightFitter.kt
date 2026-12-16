@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.View
 import android.widget.HorizontalScrollView
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -13,8 +12,8 @@ import org.cog.hymnchtv.R
 import org.cog.hymnchtv.reading.LyricsTypefaces
 
 /**
- * Gives the preview card one fixed height: the tallest the card gets in any state (book name over the number, up to two
- * lines of title with the English note, or the English note over the "also in" label and a row of chips). Typing then never moves the keypad.
+ * Gives the preview card one fixed height: the tallest the card gets in any state (the number, up to two
+ * lines of title over the detail line, or the detail line over the "also in" label and a row of chips). Typing then never moves the keypad.
  * The height is measured with scratch views (so nothing on screen is disturbed) once when the controller is created, and
  * again only when a Kai face arrives (its line height differs from the system font's).
  */
@@ -37,19 +36,15 @@ class PreviewHeightFitter(private val views: HymnPickerViews, private val titleT
         val faces = listOf<Typeface>(Typeface.DEFAULT) + listOfNotNull(LyricsTypefaces.peek(true), LyricsTypefaces.peek(false))
         val area = views.previewArea
         val padding = area.paddingTop + area.paddingBottom
-        val titlePx = context.resources.getDimension(R.dimen.type_title)
-        val bodyPx = context.resources.getDimension(R.dimen.type_body)
+        val headingPx = context.resources.getDimension(R.dimen.type_heading)
         val note = lineHeight(views.note, null, Typeface.DEFAULT, false, 1)
         val entry = lineHeight(views.entry, null, Typeface.DEFAULT, false, 1)
-        val chips = chipBlock()
+        val chips = chipRow()
         val tallest = faces.maxOf { face ->
-            val left = lineHeight(views.book, null, face, false, 1) + entry
-            // a hymn title (Title size, two lines) with the English note below it, or a message at 16sp
-            val titleState = maxOf(left, lineHeight(views.title, titlePx, face, false, 2) + note)
-            val messageState = maxOf(left, lineHeight(views.title, bodyPx, Typeface.DEFAULT, false, 2))
-            // the chips take the title's place under the (English) note, in the same cell
-            val chipState = maxOf(left, note + chips)
-            maxOf(titleState, messageState, chipState)
+            // a hymn title (Heading size, two lines) over the detail line, or a message in the same two lines
+            val titleState = lineHeight(views.title, headingPx, face, false, 2) + note
+            // the chips take the title's place under the detail line, in the same cell
+            maxOf(entry, titleState, note + chips)
         }
         return tallest + padding
     }
@@ -66,24 +61,17 @@ class PreviewHeightFitter(private val views: HymnPickerViews, private val titleT
         return scratch.measuredHeight
     }
 
-    /** The "also in" block: its top margin, the one-line label and a single row of chips. */
-    private fun chipBlock(): Int {
+    /** The "also in" row: the label and one row of chips side by side, as tall as a chip. */
+    private fun chipRow(): Int {
         val density = context.resources.displayMetrics.density
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(TextView(context).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.type_caption))
-            maxLines = 1
-            text = "體"
-        })
         val group = ChipGroup(context).apply { isSingleLine = true }
         group.addView(Chip(context, null, com.google.android.material.R.attr.chipStyle).apply {
             text = "體"
             minHeight = (HymnPickerController.MIN_TOUCH_DP * density).toInt()
         })
-        column.addView(HorizontalScrollView(context).apply { addView(group) })
-        column.measure(View.MeasureSpec.makeMeasureSpec((WIDTH_DP * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
-        val marginTop = (views.alsoScroll.layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin
-        return marginTop + column.measuredHeight
+        val row = HorizontalScrollView(context).apply { addView(group) }
+        row.measure(View.MeasureSpec.makeMeasureSpec((WIDTH_DP * density).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        return row.measuredHeight
     }
 
     private companion object {

@@ -94,10 +94,7 @@ object MainChrome {
             navigationIcon?.setTint(c.onBar)
             styleTitle(this)
         }
-        val iconTint = ColorStateList.valueOf(c.onBar)
-        for (id in intArrayOf(R.id.btn_home_toc, R.id.btn_home_settings)) {
-            activity.findViewById<ImageView>(id)?.let { ImageViewCompat.setImageTintList(it, iconTint) }
-        }
+        activity.findViewById<ImageView>(R.id.btn_home_settings)?.let { ImageViewCompat.setImageTintList(it, ColorStateList.valueOf(c.onBar)) }
         activity.findViewById<View>(R.id.home_settings_badge)?.let { ViewCompat.setBackgroundTintList(it, ColorStateList.valueOf(c.accent)) }
         SystemBars.styleIcons(activity, c.isDark, SystemBars.legacyNavColor(c.isDark, solid.bar, solid.onBar))
     }

@@ -33,6 +33,8 @@ import org.cog.hymnchtv.ui.picker.HymnPickerViewModel
 import org.cog.hymnchtv.ui.picker.HymnPickerViews
 import org.cog.hymnchtv.ui.picker.PickerHost
 import org.cog.hymnchtv.ui.picker.PickerMode
+import org.cog.hymnchtv.ui.row.HymnRow
+import org.cog.hymnchtv.ui.row.RowTitles
 import org.cog.hymnchtv.ui.search.SearchFragment
 import org.cog.hymnchtv.ui.search.SearchHost
 import org.cog.hymnchtv.ui.titles.AssetHymnTitles
@@ -177,18 +179,21 @@ class JumpPanelFragment : DialogFragment(R.layout.panel_jump), PickerHost, Searc
     private fun renderRecent() {
         val v = views ?: return
         val entries = host.jumpState.recentFirst()
-        v.recentChips.removeAllViews()
-        entries.forEachIndexed { index, entry -> v.recentChips.addView(rowOf(v, index, entry.ref)) }
         v.recentEmpty.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+        showRows(v, entries.map { it.ref }, emptyMap())
+        RowTitles.load(requireContext(), entries.map { it.ref }) { titles -> if (views === v) showRows(v, entries.map { it.ref }, titles) }
     }
 
-    private fun rowOf(v: HymnPickerViews, index: Int, ref: HymnRef): View {
+    private fun showRows(v: HymnPickerViews, refs: List<HymnRef>, titles: Map<HymnRef, String>) {
+        v.recentChips.removeAllViews()
+        refs.forEachIndexed { index, ref -> v.recentChips.addView(rowOf(v, index, ref, titles[ref])) }
+    }
+
+    private fun rowOf(v: HymnPickerViews, index: Int, ref: HymnRef, title: String?): View {
         val ctx = requireContext()
-        val item = layoutInflater.inflate(R.layout.item_recent, v.recentChips, false)
-        item.findViewById<TextView>(R.id.tv_recent_label_item).text = HymnLabels.chip(ctx, ref)
-        item.findViewById<View>(R.id.tv_recent_when).visibility = View.GONE
-        item.contentDescription = getString(R.string.jump_back_to, HymnLabels.spoken(ctx, ref, null))
-        v.styleRecent(item)
+        val item = layoutInflater.inflate(R.layout.row_hymn, v.recentChips, false)
+        v.theme?.let { HymnRow(item).apply { compact(); bind(ref, title, null, it.rowColors) } }
+        item.contentDescription = getString(R.string.jump_back_to, HymnLabels.spoken(ctx, ref, title))
         item.setOnClickListener {
             host.onReturnTo(index)
             dismiss()

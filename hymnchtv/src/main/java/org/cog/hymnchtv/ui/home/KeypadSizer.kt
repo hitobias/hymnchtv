@@ -93,7 +93,7 @@ class KeypadSizer(
 
     private var compactApplied = false
 
-    /** Tightens the gaps (10 to 6dp) and the preview's padding (14 to 6dp): [HomeFit.COMPACT_SAVING_DP] in all. */
+    /** Tightens the gaps (8 to 4dp) and the preview's padding (10 to 2dp): [HomeFit.COMPACT_SAVING_DP] in all. */
     private fun setCompact(compact: Boolean, density: Float) {
         if (compact == compactApplied) return
         compactApplied = compact
@@ -122,9 +122,9 @@ class KeypadSizer(
     }
 
     private companion object {
-        const val NORMAL_GAP_DP = 10f
-        const val COMPACT_GAP_DP = 6f
-        const val NORMAL_PAD_DP = 14f
-        const val COMPACT_PAD_DP = 6f
+        const val NORMAL_GAP_DP = 8f
+        const val COMPACT_GAP_DP = 4f
+        const val NORMAL_PAD_DP = 10f
+        const val COMPACT_PAD_DP = 2f
     }
 }

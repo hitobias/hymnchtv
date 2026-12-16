@@ -26,7 +26,7 @@ import org.cog.hymnchtv.ui.toc.TocFragment
  * Back order: overlay, full page, home. All screens come back from the FragmentManager after rotation or process death,
  * so nothing here is saved by the host itself.
  *
- * The top bar is the activity's toolbar: on the home page it holds the app name and the contents and settings buttons. Full
+ * The top bar is the activity's toolbar: on the home page it holds the app name and the settings button. Full
  * pages bring their own title bar and system-bar padding, so the toolbar is hidden while one is shown.
  */
 class MainHost(private val activity: AppCompatActivity) {
@@ -47,7 +47,6 @@ class MainHost(private val activity: AppCompatActivity) {
                 .add(R.id.fragment_container, HomeFragment(), TAG_HOME)
                 .commit()
         }
-        activity.findViewById<View>(R.id.btn_home_toc)?.setOnClickListener { openToc(null) }
         activity.findViewById<View>(R.id.btn_home_settings)?.setOnClickListener { openSettings() }
         fm.addOnBackStackChangedListener { updateChrome() }
         updateChrome()

@@ -23,14 +23,14 @@ size=$(adb shell wm size | tr -d '\r' | awk '{print $NF}'); w=${size%x*}; h=${si
 
 step "start"
 adb shell am start -W -n "$PKG/org.cog.hymnchtv.MainActivity" >/dev/null
-wait_screen "$(rid btn_home_toc)" 60 || fail "home page"
+wait_screen "$(rid btn_toc)" 60 || fail "home page"
 # the change history of a first start opens a moment after the home page and covers it
 sleep 5
 if screen_has 'text="(CONFIRM|Confirm|確認|确认)"'; then tap_node 'text="(CONFIRM|Confirm|確認|确认)"'; sleep 1; fi
-wait_screen "$(rid btn_home_toc)" 30 || fail "home page after the change history"
+wait_screen "$(rid btn_toc)" 30 || fail "home page after the change history"
 
 step "contents -> first hymn"
-tap_id btn_home_toc; wait_screen "$(rid toc_book_db)" || fail "contents"
+tap_id btn_toc; wait_screen "$(rid toc_book_db)" || fail "contents"
 tap_id toc_book_db; wait_screen "$(rid hymnCategory)" || fail "categories"
 tap_id hymnCategory; wait_screen "$(rid hymnTitle)" || fail "hymn list"
 tap_id hymnTitle; wait_screen "$(rid viewPager)" || fail "lyrics page"
