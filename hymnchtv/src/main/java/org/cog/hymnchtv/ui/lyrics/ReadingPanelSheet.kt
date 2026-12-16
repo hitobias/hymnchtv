@@ -1,5 +1,6 @@
 package org.cog.hymnchtv.ui.lyrics
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.slider.Slider
 import org.cog.hymnchtv.ContentHandler
@@ -28,6 +30,7 @@ import org.cog.hymnchtv.reading.background.BackgroundDrawables
 import org.cog.hymnchtv.reading.background.BackgroundPrefs
 import org.cog.hymnchtv.reading.background.BackgroundPreset
 import org.cog.hymnchtv.reading.background.BackgroundSlot
+import org.cog.hymnchtv.reading.background.UiTokens
 
 /**
  * "Aa" quick panel on the lyrics page (visual redesign 6b). Every control writes the reading settings' own keys
@@ -58,6 +61,7 @@ class ReadingPanelSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         host.setChromeHeld(true)
+        restyle() // the dialog's own sheet exists only from here on
     }
 
     override fun onDismiss(dialog: android.content.DialogInterface) {
@@ -113,18 +117,25 @@ class ReadingPanelSheet : BottomSheetDialogFragment() {
         ReadingPanelPrefs.setTheme(prefs(), BackgroundChoice.Preset(preset))
         host.applyReadingTheme()
         host.onChromeInteraction()
+        restyle()
         refreshDots()
+    }
+
+    /** The panel follows the lyrics background: sheet surface, texts, slider and toggle buttons. */
+    private fun restyle() {
+        val tokens = host.lyricsTokens
+        val panel = ReadingPanelStyle.panelColor(host.lyricsPalette.paperColor, tokens)
+        (dialog as? BottomSheetDialog)?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.backgroundTintList = ColorStateList.valueOf(panel)
+        ReadingPanelStyle.apply(requireView(), panel, tokens)
     }
 
     private fun refreshDots() {
         val density = resources.displayMetrics.density
         val chosen = currentPreset()
-        val ring = com.google.android.material.color.MaterialColors.getColor(
-            requireView(), com.google.android.material.R.attr.colorOutline,
-        )
-        val accent = com.google.android.material.color.MaterialColors.getColor(
-            requireView(), androidx.appcompat.R.attr.colorPrimary,
-        )
+        val tokens = host.lyricsTokens
+        val ring = UiTokens.over(ReadingPanelStyle.panelColor(host.lyricsPalette.paperColor, tokens), tokens.outline)
+        val accent = tokens.accent
         dots.forEach { (preset, views) ->
             val selected = preset == chosen
             views.disc.background = GradientDrawable().apply {

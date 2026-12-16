@@ -1,40 +1,58 @@
 package org.cog.hymnchtv.ui.search
 
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.cog.hymnchtv.R
 import org.cog.hymnchtv.search.SearchResult
-import org.cog.hymnchtv.ui.picker.HymnLabels
+import org.cog.hymnchtv.ui.page.PagePalette
+import org.cog.hymnchtv.ui.row.HymnRow
+import org.cog.hymnchtv.ui.row.HymnRowColors
+import org.cog.hymnchtv.ui.row.RowCards
 
-/** One row per hit: "補充本 第 37 首", the title and where the match is. */
+/** One [HymnRow] per hit: full title, and the snippet (two lines) with the words that matched [query] in the accent colour. */
 class SearchAdapter(private val onOpen: (SearchResult) -> Unit) : ListAdapter<SearchResult, SearchAdapter.Holder>(DIFF) {
+    /** The page colours and the typed query; set by the page, which then calls notifyDataSetChanged. */
+    var palette: PagePalette? = null
+    var query: String = ""
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
-        val label: TextView = view.findViewById(R.id.tv_result_label)
-        val title: TextView = view.findViewById(R.id.tv_result_title)
-        val snippet: TextView = view.findViewById(R.id.tv_result_snippet)
+        val row = HymnRow(view).apply { setDetailLines(SNIPPET_LINES) }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        Holder(LayoutInflater.from(parent.context).inflate(R.layout.row_search_result, parent, false))
+        Holder(LayoutInflater.from(parent.context).inflate(R.layout.row_hymn, parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val result = getItem(position)
-        val ctx = holder.itemView.context
-        val headline = HymnLabels.headline(ctx, result.ref)
-        holder.label.text = headline
-        holder.title.text = result.title
-        holder.snippet.text = result.snippet
-        holder.itemView.contentDescription = HymnLabels.spoken(ctx, result.ref, result.title)
+        val pal = palette ?: return
+        holder.row.bind(result.ref, result.title, marked(result.snippet, pal), HymnRowColors.from(pal))
+        RowCards.paint(holder.itemView, pal, position == 0, position == itemCount - 1)
         holder.itemView.setOnClickListener { onOpen(result) }
     }
 
+    private fun marked(snippet: String, pal: PagePalette): CharSequence {
+        val ranges = SnippetMarks.ranges(snippet, query)
+        if (ranges.isEmpty()) return snippet
+        return SpannableString(snippet).apply {
+            for (r in ranges) {
+                setSpan(ForegroundColorSpan(pal.category), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(StyleSpan(Typeface.BOLD), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+    }
+
     private companion object {
+        const val SNIPPET_LINES = 2
+
         val DIFF = object : DiffUtil.ItemCallback<SearchResult>() {
             override fun areItemsTheSame(a: SearchResult, b: SearchResult) = a.ref == b.ref
 

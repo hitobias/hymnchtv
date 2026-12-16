@@ -22,7 +22,6 @@ import org.cog.hymnchtv.notebook.FavoriteTestSupport
 import org.cog.hymnchtv.notebook.model.HymnKey
 import org.cog.hymnchtv.notebook.model.HymnTypes
 import org.cog.hymnchtv.ui.FragmentHost
-import org.cog.hymnchtv.ui.picker.HymnLabels
 import org.cog.hymnchtv.ui.picker.PickerTestSupport
 import org.cog.hymnchtv.ui.picker.PickerTestSupport.ctx
 import org.hamcrest.CoreMatchers.allOf
@@ -84,8 +83,7 @@ class FavoritesEntryTest {
             FragmentHost.eventually { scenario.onActivity { assertEntryReachable(it) } }
             onView(withId(R.id.btn_recent_more)).perform(scrollTo(), click())
             onView(allOf(withText(R.string.fav_tab_favorites), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.history_tabs)))).perform(click())
-            val headline = HymnLabels.headline(ctx, org.cog.hymnchtv.hymn.HymnRef(HymnTypes.DB, 7))
-            FragmentHost.eventually { onView(allOf(withText(headline), isDisplayed())).check(matches(isDisplayed())) }
+            FragmentHost.eventually { onView(allOf(withId(R.id.row_no), withText("7"))).check(matches(isDisplayed())) }
             scenario.onActivity { assertThat(it.findViewById<RecyclerView>(R.id.favorites_list).adapter!!.itemCount).isEqualTo(1) }
         }
     }

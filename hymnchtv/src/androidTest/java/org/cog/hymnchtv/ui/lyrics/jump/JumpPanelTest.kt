@@ -23,6 +23,7 @@ import org.cog.hymnchtv.MainActivity
 import org.cog.hymnchtv.QuickTest
 import org.cog.hymnchtv.R
 import org.cog.hymnchtv.hymn.HymnRef
+import org.cog.hymnchtv.hymn.HymnSource
 import org.cog.hymnchtv.persistance.DatabaseBackend
 import org.cog.hymnchtv.ui.FragmentHost
 import org.cog.hymnchtv.ui.home.HomePrefs
@@ -56,14 +57,13 @@ class JumpPanelTest : JumpTestBase() {
 
     @Test
     @QuickTest
-    fun jumpIsTheSecondOverflowEntryAndOpensThePanelInJumpMode() {
+    fun jumpIsTheFirstOverflowEntryAndOpensThePanelInJumpMode() {
         launch(MainActivity.HYMN_DB, 5).use { s ->
             s.revealChrome()
             s.onActivity { it.setChromeHeld(true) }
             onView(withId(R.id.btn_more)).perform(click())
             val menu = android.widget.PopupMenu(ctx, View(ctx)).apply { inflate(R.menu.menu_lyrics_more) }.menu
-            assertThat(menu.getItem(0).itemId).isEqualTo(R.id.home)
-            assertThat(menu.getItem(1).itemId).isEqualTo(R.id.lyricsJump)
+            assertThat(menu.getItem(0).itemId).isEqualTo(R.id.lyricsJump)
             onView(withText(R.string.jump_menu)).inRoot(isPlatformPopup()).perform(click())
             awaitTop("the jump panel") { (it.supportFragmentManager.findFragmentByTag(JumpPanelFragment.TAG) as JumpPanelFragment?)?.view != null }
             inPanel { v ->
@@ -140,9 +140,13 @@ class JumpPanelTest : JumpTestBase() {
             openPanel()
             val labels = inPanel { v ->
                 val rows = v.findViewById<LinearLayout>(R.id.recent_chips)
-                (0 until rows.childCount).map { rows.getChildAt(it).findViewById<TextView>(R.id.tv_recent_label_item).text.toString() }
+                (0 until rows.childCount).map {
+                    val row = rows.getChildAt(it)
+                    row.findViewById<TextView>(R.id.row_book).text.toString() + row.findViewById<TextView>(R.id.row_no).text
+                }
             }
-            assertThat(labels).containsExactly(HymnLabels.chip(ctx, db100), HymnLabels.chip(ctx, db5)).inOrder()
+            fun rowLabel(ref: HymnRef) = HymnLabels.sourceName(ctx, HymnSource.ofBook(ref.book)!!) + HymnLabels.numberText(ctx, ref)
+            assertThat(labels).containsExactly(rowLabel(db100), rowLabel(db5)).inOrder()
             inPanel { it.findViewById<LinearLayout>(R.id.recent_chips).getChildAt(1).performClick() }
             awaitSettled(db5)
             awaitPanelGone()

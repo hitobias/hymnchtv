@@ -7,6 +7,6 @@
     <string name="fav_undo">Undo</string>
     <string name="fav_tab_recent">Recent</string>
     <string name="fav_tab_favorites">Favourites</string>
-    <string name="fav_empty">No favourites yet. On a lyrics page, open the More menu and choose Add to favourites.</string>
+    <string name="fav_empty">No favourites yet. On a lyrics page, tap the heart at the top to add one.</string>
     <string name="fav_marked">Favourite</string>
 </resources>

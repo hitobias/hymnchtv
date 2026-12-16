@@ -1,12 +1,14 @@
 package org.cog.hymnchtv.ui.picker
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.platform.app.InstrumentationRegistry
 import org.cog.hymnchtv.MainActivity
 import org.cog.hymnchtv.hymnhistory.HistoryRecord
 import org.cog.hymnchtv.persistance.DatabaseBackend
@@ -32,6 +34,22 @@ object PickerTestSupport {
     }
 
     fun launch(block: (ActivityScenario<MainActivity>) -> Unit) = ActivityScenario.launch(MainActivity::class.java).use(block)
+
+    /** [launch] on a 411dp wide portrait phone: the 320x640dp test device has no room for a recent row. Restores the size. */
+    fun launchOnTallPhone(heightDp: Int = 891, block: (ActivityScenario<MainActivity>) -> Unit) {
+        val density = ctx.resources.displayMetrics.density
+        shell("wm size ${(411 * density).toInt()}x${(heightDp * density).toInt()}")
+        try {
+            launch(block)
+        } finally {
+            shell("wm size reset")
+        }
+    }
+
+    private fun shell(command: String) {
+        val out = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+        ParcelFileDescriptor.AutoCloseInputStream(out).use { it.readBytes() }
+    }
 
     /** Clicks the keys of [digits] in order; the home tab scrolls on small screens. */
     fun type(digits: String) {

@@ -44,24 +44,23 @@ class MainHostTest {
     private fun launch(block: (ActivityScenario<MainActivity>) -> Unit) =
         ActivityScenario.launch(MainActivity::class.java).use(block)
 
-    private fun openToc() = onView(withId(R.id.btn_home_toc)).perform(click())
+    private fun openToc() = onView(withId(R.id.btn_toc)).perform(click())
 
     private fun openSettings() = onView(withId(R.id.btn_home_settings)).perform(click())
 
     @Test
     @QuickTest
-    fun startsOnTheHomePageWithTheTopBarEntries() = launch { scenario ->
+    fun startsOnTheHomePageWithTheSettingsEntryAndTheContentsButton() = launch { scenario ->
         onView(withId(R.id.tv_entry)).check(matches(isDisplayed()))
-        onView(withId(R.id.btn_home_toc)).check(matches(isDisplayed()))
+        onView(withId(R.id.btn_toc)).check(matches(isDisplayed()))
         onView(withId(R.id.btn_home_settings)).check(matches(isDisplayed()))
         scenario.onActivity { a ->
             val dm = a.resources.displayMetrics
-            for (id in intArrayOf(R.id.btn_home_toc, R.id.btn_home_settings)) {
+            for (id in intArrayOf(R.id.btn_toc, R.id.btn_home_settings)) {
                 val v = a.findViewById<View>(id)
                 assertThat(v.width).isAtLeast((48 * dm.density).toInt())
                 assertThat(v.height).isAtLeast((48 * dm.density).toInt())
             }
-            assertThat(a.findViewById<View>(R.id.btn_home_toc).contentDescription).isEqualTo(a.getString(R.string.c_nav_toc))
             assertThat(a.findViewById<View>(R.id.btn_home_settings).contentDescription).isEqualTo(a.getString(R.string.c_nav_settings))
         }
     }
@@ -115,9 +114,9 @@ class MainHostTest {
     }
 
     @Test
-    fun theHomeTopBarHoldsOnlyContentsAndSettings() = launch { scenario ->
+    fun theHomeTopBarHoldsOnlyTheSettingsButton() = launch { scenario ->
         scenario.onActivity { a ->
-            assertThat(a.findViewById<View>(R.id.home_top_buttons).let { (it as android.view.ViewGroup).childCount }).isEqualTo(2)
+            assertThat(a.findViewById<View>(R.id.home_top_buttons).let { (it as android.view.ViewGroup).childCount }).isEqualTo(1)
         }
     }
 

@@ -54,7 +54,7 @@ class HomeLayoutTest {
 
     @Test fun everyTouchTargetIsAtLeast48dpAndKeysAtLeast40dp() {
         PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 1, false, "標題", 1L))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a -> assertThat(a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).childCount).isEqualTo(1) }
             }
@@ -88,13 +88,13 @@ class HomeLayoutTest {
 
     @Test fun recentItemsShowTheirWholeNameAndTime() {
         PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 123, false, "標題", System.currentTimeMillis()))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a -> assertThat(a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).childCount).isEqualTo(1) }
             }
             scenario.onActivity { a ->
                 val item = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).getChildAt(0)
-                for (id in listOf(R.id.tv_recent_label_item, R.id.tv_recent_when)) {
+                for (id in listOf(R.id.row_title, R.id.row_sub)) {
                     val t = item.findViewById<android.widget.TextView>(id)
                     assertWithMessage("recent text ${t.text}").that(t.layout.getEllipsisCount(0)).isEqualTo(0)
                     assertThat(t.text.toString()).isNotEmpty()

@@ -70,7 +70,7 @@ class HymnSearchTest {
         val byTitle = search.search("独特标", SearchScope.All).results.single()
         assertThat(byTitle.ref.storedNo).isEqualTo(1)
         assertThat(byTitle.snippet).startsWith("颂赞－独特标题")
-        assertThat(byTitle.title).isEqualTo("独特标题（英1）")
+        assertThat(byTitle.title).isEqualTo("颂赞－独特标题")
         val byLyrics = search.search("独特歌", SearchScope.All).results.single()
         assertThat(byLyrics.ref.storedNo).isEqualTo(2)
         assertThat(byLyrics.snippet).startsWith("独特歌词")
@@ -93,7 +93,7 @@ class HymnSearchTest {
             override fun traditional(ref: HymnRef) = hant
         }
         val r = HymnSearch(src).search("祂的计划", SearchScope.All).results.single()
-        assertThat(r.title).isEqualTo("計劃（英1）")
+        assertThat(r.title).isEqualTo("頌讚－計劃")
         assertThat(r.snippet).startsWith("祂的計劃")
 
         val mismatched = object : LyricsSource {
@@ -101,7 +101,7 @@ class HymnSearchTest {
             override fun traditional(ref: HymnRef) = "1\r\n頌讚－計劃\r\n"
         }
         val fallback = HymnSearch(mismatched).search("祂的计划", SearchScope.All).results.single()
-        assertThat(fallback.title).isEqualTo("计划（英1）")
+        assertThat(fallback.title).isEqualTo("颂赞－计划")
         assertThat(fallback.snippet).startsWith("祂的计划")
     }
 }

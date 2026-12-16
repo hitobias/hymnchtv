@@ -11,7 +11,7 @@ app_version_new_available	可下載新%1$s;\n編號和代碼：%2$s-%3$s。\n目
 file_access_no_permission	您沒有足夠的權限儲存或開啟檔案。請檢查您的讀取權限，然後重試
 file_open_no_application	詩歌本找不到與此檔案類型關聯的應用程式
 permission_request	權限請求
-permission_settings	安卓權限設定
+permission_settings	App 權限
 permission_notifications_request	通知權限請求
 permission_notifications_required	在您授予權限請求之前，來自詩歌本的通知將被停用
 permission_storage_required	詩歌本需要儲存權限纔能操作。

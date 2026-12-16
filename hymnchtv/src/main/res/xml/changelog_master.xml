@@ -2,6 +2,15 @@
 <!-- Change log of the Hymnal distribution (com.ziontkec.hymnal), starting at 1.0.0. Shown by ckChangeLog and
      used by tools/release_notes.py for GitHub release notes. Newest release first. -->
 <changelog>
+    <release version="1.7.0 (12/16/2026)" versioncode="107000">
+        <change>首頁：「最近」直接顯示詩名，一點就開；號碼和詩名排在同一列，位置更好找。</change>
+        <change>搜尋、記錄、收藏和歌單改用同一種清單，顏色跟隨首頁背景；詩名與歌詞頁一致。</change>
+        <change>搜尋頁會列出最近搜尋和最近開過的詩歌；符合的字會標色。</change>
+        <change>歌詞頁頂列可直接收藏、加入歌單或寫筆記；分享和媒體設定移到 ⋮ 選單。</change>
+        <change>歌詞頁開頭更緊湊，一打開就看得到更多歌詞；Aa 面板跟隨閱讀主題。</change>
+        <change>播放卡更清爽：連續播放和 YouTube 搜尋收進卡片的 ⋮。</change>
+        <change>刪除記錄後可以復原；詩歌本名稱統一為「新歌」「兒童」。</change>
+    </release>
     <release version="1.6.0 (10/05/2026)" versioncode="106000">
         <change>App 變小：樂譜改用無損 WebP、程式精簡，安裝檔由約 116 MB 降到約 90 MB。</change>
         <change>背景播放：播放時通知列可播放、暫停、停止，關螢幕後不會被系統中斷。</change>

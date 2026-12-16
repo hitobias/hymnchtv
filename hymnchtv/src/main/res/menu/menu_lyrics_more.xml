@@ -1,49 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Overflow of the lyrics top bar: what menu_content offered that has no button of its own -->
+<!-- Overflow of the lyrics top bar, three groups (dividers): go and share | look | English lyrics and help.
+     Favourite, notes, add to playlist and home are on the bar (btn_favorite, btn_add, btn_home). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item
-        android:id="@+id/home"
-        android:title="@string/home" />
+    <group android:id="@+id/group_go">
+        <!-- H5: first on purpose (JumpPanelTest checks position 0) -->
+        <item
+            android:id="@+id/lyricsJump"
+            android:title="@string/jump_menu" />
 
-    <!-- H5: second on purpose (JumpPanelTest checks positions 0 and 1); D-1 adds its entries after "favorite" -->
-    <item
-        android:id="@+id/lyricsJump"
-        android:title="@string/jump_menu" />
+        <item
+            android:id="@+id/lyrcsShare"
+            android:title="@string/c_lyrics_share" />
 
-    <item
-        android:id="@+id/favorite"
-        android:title="@string/fav_add" />
+        <item
+            android:id="@+id/media_config"
+            android:title="@string/c_lyrics_media" />
+    </group>
 
-    <item
-        android:id="@+id/notes"
-        android:title="@string/notes_menu" />
+    <group android:id="@+id/group_look">
+        <item
+            android:id="@+id/scoreColorChange"
+            android:title="@string/c_lyrics_score_color" />
 
-    <item
-        android:id="@+id/addToPlaylist"
-        android:title="@string/playlist_menu_add" />
+        <item
+            android:id="@+id/readingSettings"
+            android:title="@string/reading_settings" />
 
-    <item
-        android:id="@+id/scoreColorChange"
-        android:title="@string/c_lyrics_score_color" />
+        <item
+            android:id="@+id/menutoggle"
+            android:title="@string/menu_media_ui_toggle" />
+    </group>
 
-    <item
-        android:id="@+id/readingSettings"
-        android:title="@string/reading_settings" />
+    <group android:id="@+id/group_more">
+        <item
+            android:id="@+id/lyrcsEnglish"
+            android:title="@string/lyrics_english" />
 
-    <item
-        android:id="@+id/menutoggle"
-        android:title="@string/menu_media_ui_toggle" />
+        <item
+            android:id="@+id/lyrcsEnglishDelete"
+            android:title="@string/lyrics_english_delete" />
 
-    <item
-        android:id="@+id/lyrcsEnglish"
-        android:title="@string/lyrics_english" />
-
-    <item
-        android:id="@+id/lyrcsEnglishDelete"
-        android:title="@string/lyrics_english_delete" />
-
-    <item
-        android:id="@+id/help"
-        android:title="@string/help" />
+        <item
+            android:id="@+id/help"
+            android:title="@string/help" />
+    </group>
 </menu>

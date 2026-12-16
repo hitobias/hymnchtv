@@ -9,9 +9,14 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.cog.hymnchtv.R
 import org.cog.hymnchtv.ui.home.HistoryTimeText
+import org.cog.hymnchtv.ui.page.PagePalette
+import org.cog.hymnchtv.ui.row.RowCards
 
 /** Playlists (tab and add-to-playlist dialog): tap a row to pick it. Names are user text, so they keep the system font. */
 class PlaylistAdapter(private val onPick: (PlaylistRow) -> Unit) : ListAdapter<PlaylistRow, PlaylistAdapter.Holder>(DIFF) {
+    /** The page colours on the history page's tab; null in the add-to-playlist dialog, which keeps the theme's. */
+    var palette: PagePalette? = null
+
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.tv_playlist_name)
         val count: TextView = view.findViewById(R.id.tv_playlist_count)
@@ -30,6 +35,12 @@ class PlaylistAdapter(private val onPick: (PlaylistRow) -> Unit) : ListAdapter<P
         holder.count.text = count
         holder.date.text = date
         holder.itemView.contentDescription = ctx.getString(R.string.c_when_desc, ctx.getString(R.string.c_when_desc, row.name, count), date)
+        palette?.let { pal ->
+            RowCards.paint(holder.itemView, pal, position == 0, position == itemCount - 1)
+            holder.name.setTextColor(pal.onCard)
+            holder.count.setTextColor(pal.muted)
+            holder.date.setTextColor(pal.muted)
+        }
         holder.itemView.setOnClickListener { onPick(row) }
     }
 

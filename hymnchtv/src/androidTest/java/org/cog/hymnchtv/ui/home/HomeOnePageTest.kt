@@ -3,6 +3,7 @@ package org.cog.hymnchtv.ui.home
 import android.content.pm.ActivityInfo
 import android.graphics.Rect
 import android.view.View
+import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -18,6 +19,8 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.cog.hymnchtv.MainActivity
 import org.cog.hymnchtv.R
+import org.cog.hymnchtv.hymnhistory.HistoryRecord
+import org.cog.hymnchtv.notebook.model.HymnTypes
 import org.cog.hymnchtv.ui.FragmentHost
 import org.cog.hymnchtv.ui.picker.PickerTestSupport
 import org.hamcrest.CoreMatchers.containsString
@@ -132,6 +135,26 @@ class HomeOnePageTest {
                 assertThat(a.findViewById<View>(id).height).isAtLeast((HomeFit.MIN_KEY_FLOOR_DP * d).toInt() - 1)
                 assertThat(a.findViewById<View>(id).height).isAtMost((72 * d).toInt() + 1)
             }
+        }
+    }
+
+    /** On a 411x731dp phone the first row only fits with the compact spacing, which used to be measured before it was laid out. */
+    @Test fun theRecentRowsAreStillThereAfterComingBackFromSettingsInANewActivity() {
+        PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 28, false, "標題", 1L))
+        PickerTestSupport.launchOnTallPhone(heightDp = 731) { scenario ->
+            fun rows(a: MainActivity) = a.findViewById<ViewGroup>(R.id.recent_chips).childCount
+            waitForFit(scenario)
+            Thread.sleep(1500)
+            var before = 0
+            scenario.onActivity { a ->
+                before = rows(a)
+                a.findViewById<View>(R.id.btn_home_settings).performClick()
+            }
+            scenario.recreate()
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitForFit(scenario)
+            Thread.sleep(1500)
+            scenario.onActivity { a -> assertWithMessage(config(a)).that(rows(a)).isEqualTo(before) }
         }
     }
 

@@ -3,16 +3,19 @@ package org.cog.hymnchtv.ui.home
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.TextView
 import androidx.core.view.ViewCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.cog.hymnchtv.R
 import org.cog.hymnchtv.hymnhistory.HistoryRecord
+import org.cog.hymnchtv.hymn.HymnRef
 import org.cog.hymnchtv.ui.picker.HymnLabels
 import org.cog.hymnchtv.ui.picker.HymnPickerViews
+import org.cog.hymnchtv.ui.row.HymnRow
+import org.cog.hymnchtv.ui.row.HymnRowColors
+import org.cog.hymnchtv.ui.row.RowTitles
 
 /**
- * The newest history entries as a short list under the home picker: short name and the time opened on one row. How many
+ * The newest history entries as a short list under the home picker: a compact [HymnRow] with the full title and the time opened. How many
  * rows show is decided by [HomeFit] through [fit]; an empty history shows an icon and a sentence instead. Tap opens, long
  * press (or the TalkBack action) removes.
  */
@@ -23,6 +26,7 @@ class RecentChips(
     private val context: Context = views.root.context
     private var released = false
     private var records: List<HistoryRecord> = emptyList()
+    private var titles: Map<HymnRef, String> = emptyMap()
     private var loaded = false
     private var capacity = HomeFit.MAX_RECENT
     private var showEmpty = false
@@ -46,6 +50,11 @@ class RecentChips(
             loaded = true
             render()
             onChanged?.invoke()
+            RowTitles.load(context, records.map(HistoryActions::refOf)) { found ->
+                if (released) return@load
+                titles = found
+                render()
+            }
         }
     }
 
@@ -59,19 +68,23 @@ class RecentChips(
 
     private fun render() {
         views.recentChips.removeAllViews()
-        val now = System.currentTimeMillis()
-        records.take(capacity).forEach { views.recentChips.addView(itemOf(it, now)) }
         views.recentEmpty.visibility = if (loaded && records.isEmpty() && showEmpty) View.VISIBLE else View.GONE
+        val colors = views.theme?.rowColors ?: return // the theme is applied in onResume, before the first reload
+        val now = System.currentTimeMillis()
+        records.take(capacity).forEach { views.recentChips.addView(itemOf(it, now, colors)) }
     }
 
-    private fun itemOf(record: HistoryRecord, now: Long): View {
+    private fun itemOf(record: HistoryRecord, now: Long, colors: HymnRowColors): View {
         val ref = HistoryActions.refOf(record)
-        val item = LayoutInflater.from(context).inflate(R.layout.item_recent, views.recentChips, false)
-        item.findViewById<TextView>(R.id.tv_recent_label_item).text = HymnLabels.chip(context, ref)
-        item.findViewById<TextView>(R.id.tv_recent_when).text = HistoryTimeText.short(context, now, record.timeStamp)
+        val item = LayoutInflater.from(context).inflate(R.layout.row_hymn, views.recentChips, false)
+        val title = titles[ref]
+        HymnRow(item).apply {
+            compact()
+            bind(ref, title, HistoryTimeText.short(context, now, record.timeStamp), colors)
+        }
         item.contentDescription = context.getString(
             R.string.c_when_desc,
-            HymnLabels.spoken(context, ref, record.hymnTitle),
+            HymnLabels.spoken(context, ref, title ?: record.hymnTitle),
             HistoryTimeText.spoken(context, record.timeStamp),
         )
         item.setOnClickListener { onOpen(record) }
@@ -83,7 +96,6 @@ class RecentChips(
             confirmDelete(record)
             true
         }
-        views.styleRecent(item)
         return item
     }
 

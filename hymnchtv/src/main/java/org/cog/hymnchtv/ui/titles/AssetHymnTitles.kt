@@ -23,10 +23,14 @@ class AssetHymnTitles(
     private val variant: HantVariant? = null,
 ) : HymnTitleSource {
 
-    override fun lookup(hymnType: String, hymnNo: Int): String? {
+    override fun lookup(hymnType: String, hymnNo: Int): String? = textOf(hymnType, hymnNo)?.let(::titleOf)
+
+    /** The title as the lyrics page shows it (category included, no English note); lists use this one (1.7.0). */
+    override fun lookupFull(hymnType: String, hymnNo: Int): String? = textOf(hymnType, hymnNo)?.let(::fullTitleOf)
+
+    private fun textOf(hymnType: String, hymnNo: Int): String? {
         val path = lyricsPath(hymnType, hymnNo) ?: return null
-        val text = variant?.let { LyricsAssets.hantPath(path, it) }?.let(reader) ?: reader(path) ?: return null
-        return titleOf(text)
+        return variant?.let { LyricsAssets.hantPath(path, it) }?.let(reader) ?: reader(path)
     }
 
     private fun lyricsPath(hymnType: String, hymnNo: Int): String? {
@@ -77,6 +81,10 @@ class AssetHymnTitles(
             }.orEmpty()
             return title + note
         }
+
+        /** Line 2 of a lyrics file as it is, e.g. "頌讚三一神－祂的計劃"; null when it is missing or blank. */
+        @JvmStatic
+        fun fullTitleOf(text: String): String? = text.split(LINE_BREAK).getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
 
         private fun typeOfPrefix(prefix: String): String? = PREFIXES.entries.firstOrNull { it.value == prefix }?.key
 

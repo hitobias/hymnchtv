@@ -23,14 +23,14 @@ size=$(adb shell wm size | tr -d '\r' | awk '{print $NF}'); w=${size%x*}; h=${si
 
 step "start"
 adb shell am start -W -n "$PKG/org.cog.hymnchtv.MainActivity" >/dev/null
-wait_screen "$(rid btn_home_toc)" 60 || fail "home page"
+wait_screen "$(rid btn_toc)" 60 || fail "home page"
 # the change history of a first start opens a moment after the home page and covers it
 sleep 5
 if screen_has 'text="(CONFIRM|Confirm|確認|确认)"'; then tap_node 'text="(CONFIRM|Confirm|確認|确认)"'; sleep 1; fi
-wait_screen "$(rid btn_home_toc)" 30 || fail "home page after the change history"
+wait_screen "$(rid btn_toc)" 30 || fail "home page after the change history"
 
 step "contents -> first hymn"
-tap_id btn_home_toc; wait_screen "$(rid toc_book_db)" || fail "contents"
+tap_id btn_toc; wait_screen "$(rid toc_book_db)" || fail "contents"
 tap_id toc_book_db; wait_screen "$(rid hymnCategory)" || fail "categories"
 tap_id hymnCategory; wait_screen "$(rid hymnTitle)" || fail "hymn list"
 tap_id hymnTitle; wait_screen "$(rid viewPager)" || fail "lyrics page"
@@ -55,7 +55,8 @@ tap_id playback_play; sleep 1
 
 step "share"
 adb shell input tap $((w / 2)) $((h / 2)); sleep 1
-tap_id btn_share || fail "share button"
+tap_id btn_more || fail "more button"
+tap_node 'text="(Share|分享)"' || fail "share menu item"
 wait_screen 'resolver_list|intentresolver|chooser' 20 || fail "no chooser"
 adb exec-out screencap -p > "$OUT/share.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2

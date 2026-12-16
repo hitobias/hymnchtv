@@ -2,6 +2,7 @@ package org.cog.hymnchtv.ui.host
 
 import org.cog.hymnchtv.QuickTest
 import androidx.test.espresso.Espresso.onView
+import android.view.View
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -47,7 +48,8 @@ class OverlayNavigationTest {
 
     @Test fun openingAFullPageClosesTheOverlayFirst() = PickerTestSupport.launch { scenario ->
         openHistory()
-        onView(withId(R.id.btn_home_settings)).perform(click())
+        // The overlay covers the top bar, so this path is only reachable from code
+        scenario.onActivity { a -> a.findViewById<android.view.View>(R.id.btn_home_settings).performClick() }
         onView(withId(R.id.history_list)).check(doesNotExist())
         onView(withText(R.string.c_cat_appearance)).check(matches(isDisplayed()))
         // One back press leaves the page and lands on the bare home page, not on the closed overlay
@@ -57,7 +59,7 @@ class OverlayNavigationTest {
     }
 
     @Test fun backOrderIsOverlayThenFullPageThenHome() = PickerTestSupport.launch { scenario ->
-        onView(withId(R.id.btn_home_toc)).perform(click())
+        onView(withId(R.id.btn_toc)).perform(click())
         onView(withId(R.id.toc_books)).check(matches(isDisplayed()))
         scenario.onActivity { a -> assertThat(a.supportFragmentManager.backStackEntryCount).isEqualTo(1) }
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -74,8 +76,9 @@ class OverlayNavigationTest {
         onView(withId(R.id.history_list)).check(matches(isDisplayed()))
         scenario.onActivity { a ->
             assertThat(a.supportFragmentManager.backStackEntryCount).isEqualTo(1)
-            assertThat(a.supportActionBar?.title?.toString()).isEqualTo(a.getString(R.string.c_history_title))
+            assertThat(a.findViewById<View>(R.id.toolbar).visibility).isEqualTo(View.GONE)
         }
+        onView(withId(R.id.history_title_bar)).check(matches(isDisplayed()))
     }
 
     @Test fun titleReturnsToTheAppTitleWhenTheOverlayCloses() = PickerTestSupport.launch { scenario ->

@@ -1,24 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- Media source selector: one search button and four sources, same height, no text underline -->
+<!-- Media source selector: four equal sources, same height, no text underline -->
 <RadioGroup xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/hymnsGroup"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     tools:ignore="ExtraText">
-
-    <!-- Opens the YouTube search for this hymn -->
-    <ImageButton
-        android:id="@+id/btn_hymnSearch"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="@string/c_search_youtube"
-        android:scaleType="center"
-        android:src="@drawable/ic_sym_search"
-        app:tint="?attr/colorOnSurfaceVariant" />
 
     <RadioButton
         android:id="@+id/btn_media"

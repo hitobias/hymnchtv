@@ -24,8 +24,26 @@ object HistoryActions {
     fun delete(context: Context, record: HistoryRecord, onDone: (Boolean) -> Unit) {
         val appContext = context.applicationContext
         AppExecutors.io("history-delete") {
-            val deleted = DatabaseBackend.getInstance(appContext).deleteHymnHistory(record) == 1
+            val deleted = DatabaseBackend.getInstance(appContext).deleteHymnHistory(record) > 0
             AppExecutors.MAIN.post { onDone(deleted) }
+        }
+    }
+
+    /**
+     * Puts a deleted [record] back with its original time. A row for the same hymn that was opened meanwhile is newer and
+     * stays ([HistoryRestore]); [onDone] runs on the main thread with whether the record was written.
+     */
+    fun restore(context: Context, record: HistoryRecord, onDone: (Boolean) -> Unit) {
+        val appContext = context.applicationContext
+        AppExecutors.io("history-restore") {
+            val backend = DatabaseBackend.getInstance(appContext)
+            val existing = backend.historyRecords.firstOrNull {
+                it.hymnType == record.hymnType && it.hymnNo == record.hymnNo && it.isFu == record.isFu
+            }
+            val write = HistoryRestore.shouldRestore(existing?.timeStamp, record.timeStamp)
+            // An empty title makes the record read the stored (Simplified) title again; the display copy may be Traditional
+            if (write) backend.storeHymnHistory(HistoryRecord(record.hymnType, record.hymnNo, record.isFu, "", record.timeStamp))
+            AppExecutors.MAIN.post { onDone(write) }
         }
     }
 

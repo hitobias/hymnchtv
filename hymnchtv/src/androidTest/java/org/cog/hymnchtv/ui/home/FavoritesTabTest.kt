@@ -105,7 +105,7 @@ class FavoritesTabTest {
         return opened!!
     }
 
-    private fun headline(book: String, stored: Int) = HymnLabels.headline(ctx, HymnRef(book, stored))
+    private fun fullTitle(book: String, stored: Int) = AssetHymnTitles.from(ctx, LyricsScript.hantVariant(ctx)).lookupFull(book, stored)!!
 
     @Test @QuickTest fun favouritesTabListsFavouritesNewestFirstAndTapOpensIt() {
         FavoriteTestSupport.add(HymnKey.of(HymnTypes.DB, 5))
@@ -114,7 +114,7 @@ class FavoritesTabTest {
         PickerTestSupport.launch {
             openFavouritesTab()
             FragmentHost.eventually { assertThat(favouriteRows().map { it.ref.storedNo }).containsExactly(6, 5).inOrder() }
-            onView(allOf(withText(headline(HymnTypes.DB, 6)), isDisplayed())).perform(click())
+            onView(allOf(withText(fullTitle(HymnTypes.DB, 6)), isDisplayed())).perform(click())
             assertThat(openedHymn()).isEqualTo(HymnTypes.DB to 6)
         }
     }
@@ -123,8 +123,8 @@ class FavoritesTabTest {
         FavoriteTestSupport.add(HymnKey.of(HymnTypes.YB, 276))
         PickerTestSupport.launch {
             openFavouritesTab()
-            val expected = headline(HymnTypes.YB, 276)
-            assertThat(expected).contains(ctx.getString(R.string.c_label_fu, 1))
+            val expected = fullTitle(HymnTypes.YB, 276)
+            onView(allOf(withId(R.id.row_no), withText(HymnLabels.numberText(ctx, HymnRef(HymnTypes.YB, 276))))).check(matches(isDisplayed()))
             FragmentHost.eventually { onView(allOf(withText(expected), isDisplayed())).check(matches(isDisplayed())) }
             onView(allOf(withText(expected), isDisplayed())).perform(click())
             assertThat(openedHymn()).isEqualTo(HymnTypes.YB to 276)
@@ -132,7 +132,7 @@ class FavoritesTabTest {
     }
 
     private fun starOf(book: String, stored: Int) =
-        allOf(withId(R.id.b_unfavorite), hasSibling(hasDescendant(withText(headline(book, stored)))))
+        allOf(withId(R.id.row_action), hasSibling(hasDescendant(withText(fullTitle(book, stored)))))
 
     @Test @QuickTest fun unfavouriteRemovesRowAndUndoBringsItBack() {
         FavoriteTestSupport.add(HymnKey.of(HymnTypes.DB, 5))
@@ -175,17 +175,17 @@ class FavoritesTabTest {
 
     @Test fun titlesFollowTheLyricsScript() {
         FavoriteTestSupport.add(HymnKey.of(HymnTypes.DB, 1))
-        val simplified = AssetHymnTitles.from(ctx, null).lookup(HymnTypes.DB, 1)
+        val simplified = AssetHymnTitles.from(ctx, null).lookupFull(HymnTypes.DB, 1)
         prefs.edit().putString(LyricsLanguagePolicy.PREF_LYRICS_DEFAULT, LyricsLang.TRADITIONAL.name).commit()
         val variant = LyricsScript.hantVariant(ctx)
         assertThat(variant).isNotNull()
-        val traditional = AssetHymnTitles.from(ctx, variant).lookup(HymnTypes.DB, 1)
+        val traditional = AssetHymnTitles.from(ctx, variant).lookupFull(HymnTypes.DB, 1)
         assertThat(traditional).isNotEqualTo(simplified)
 
         PickerTestSupport.launch {
             openFavouritesTab()
             FragmentHost.eventually { assertThat(titleOfFirstRow()).isEqualTo(traditional) }
-            onView(allOf(withId(R.id.tv_fav_title), withText(traditional))).check(matches(isDisplayed()))
+            onView(allOf(withId(R.id.row_title), withText(traditional))).check(matches(isDisplayed()))
         }
         prefs.edit().putString(LyricsLanguagePolicy.PREF_LYRICS_DEFAULT, LyricsLang.SIMPLIFIED.name).commit()
         PickerTestSupport.launch {

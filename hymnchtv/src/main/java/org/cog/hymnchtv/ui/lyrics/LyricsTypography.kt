@@ -42,6 +42,7 @@ object LyricsTypography {
     const val CHORUS_INDENT_EM = 1.5f
     const val CHORUS_BAR_ALPHA = 0.4f
     private const val HEADER_LINES = 2
+    private const val BOOK_GAP = "\u3000"
 
     /** Verse numbers and chorus labels coloured and bold; the text itself is unchanged. */
     @JvmStatic
@@ -76,29 +77,38 @@ object LyricsTypography {
         }
     }
 
-    /** Line 0 is the hymn number, line 1 the title; the blank line after them becomes the header gap. */
+    /**
+     * Line 0 is the hymn number, followed on the same line by the book name as a caption; line 1 the title. The header ends at the
+     * first blank line, which becomes the header gap. Header lines do not take the body's line spacing multiplier.
+     */
     private fun dressHeader(out: SpannableStringBuilder, bookName: String?, style: LyricsStyle) {
+        if (out.toString().split('\n').size <= HEADER_LINES) return
+        val numberEnd = out.toString().indexOf('\n')
+        var lineEnd = numberEnd
+        if (!bookName.isNullOrBlank()) {
+            val caption = BOOK_GAP + bookName
+            out.insert(numberEnd, caption)
+            lineEnd = numberEnd + caption.length
+            out.setSpan(AbsoluteSizeSpan(style.captionPx, false), numberEnd, lineEnd, SPAN)
+            out.setSpan(ForegroundColorSpan(style.mutedColor), numberEnd, lineEnd, SPAN)
+        }
         val lines = out.toString().split('\n')
-        if (lines.size <= HEADER_LINES) return
-        val numberEnd = lines[0].length
-        val titleStart = numberEnd + 1
+        val titleStart = lineEnd + 1
         val titleEnd = titleStart + lines[1].length
-        val gapStart = titleEnd + 1
-        if (lines[2].isBlank()) {
-            out.setSpan(FixedLineHeightSpan((style.headerGapPx / style.lineMultiplier).toInt()), gapStart, gapStart + 1, SPAN)
-            out.getSpans(gapStart, gapStart + 1, RelativeSizeSpan::class.java).forEach { out.removeSpan(it) }
+        val gapIndex = (HEADER_LINES until lines.size).firstOrNull { lines[it].isBlank() }
+        if (gapIndex != null) {
+            val gapStart = lines.take(gapIndex).sumOf { it.length + 1 }
+            out.setSpan(HeaderLineHeightSpan(style.lineMultiplier), 0, gapStart, SPAN)
+            if (gapStart < out.length) {
+                out.setSpan(FixedLineHeightSpan((style.headerGapPx / style.lineMultiplier).toInt()), gapStart, gapStart + 1, SPAN)
+                out.getSpans(gapStart, gapStart + 1, RelativeSizeSpan::class.java).forEach { out.removeSpan(it) }
+            }
         }
         out.setSpan(AbsoluteSizeSpan(style.titlePx, false), titleStart, titleEnd, SPAN)
         out.setSpan(StyleSpan(Typeface.BOLD), titleStart, titleEnd, SPAN)
         out.setSpan(AbsoluteSizeSpan(style.numberPx, false), 0, numberEnd, SPAN)
         out.setSpan(ForegroundColorSpan(style.accent), 0, numberEnd, SPAN)
         out.setSpan(TypefaceSpan(LIGHT_FAMILY), 0, numberEnd, SPAN)
-        if (!bookName.isNullOrBlank()) {
-            out.insert(titleStart, "$bookName\n")
-            val bookEnd = titleStart + bookName.length
-            out.setSpan(AbsoluteSizeSpan(style.captionPx, false), titleStart, bookEnd, SPAN)
-            out.setSpan(ForegroundColorSpan(style.mutedColor), titleStart, bookEnd, SPAN)
-        }
     }
 
     private fun withAlpha(color: Int, alpha: Float): Int =
@@ -140,5 +150,17 @@ class FixedLineHeightSpan(private val heightPx: Int) : LineHeightSpan {
         fm.top = fm.ascent
         fm.descent = 0
         fm.bottom = 0
+    }
+}
+
+/** Cancels the layout's line spacing multiplier for a line: the line keeps its natural height. */
+class HeaderLineHeightSpan(private val multiplier: Float) : LineHeightSpan {
+    override fun chooseHeight(
+        text: CharSequence, start: Int, end: Int, spanstartv: Int, lineHeight: Int, fm: Paint.FontMetricsInt,
+    ) {
+        fm.ascent = (fm.ascent / multiplier).toInt()
+        fm.top = fm.ascent
+        fm.descent = (fm.descent / multiplier).toInt()
+        fm.bottom = fm.descent
     }
 }

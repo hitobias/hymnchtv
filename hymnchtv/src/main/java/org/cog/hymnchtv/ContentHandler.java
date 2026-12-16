@@ -61,6 +61,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Pair;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
@@ -108,6 +109,7 @@ import org.cog.hymnchtv.ui.picker.HymnLabels;
 import org.cog.hymnchtv.nav.ViewingCause;
 import org.cog.hymnchtv.notebook.model.HymnKey;
 import org.cog.hymnchtv.ui.lyrics.NoteCountController;
+import org.cog.hymnchtv.ui.titles.AssetHymnTitles;
 import org.cog.hymnchtv.ui.lyrics.ReadingPolicy;
 import org.cog.hymnchtv.ui.notebook.NotebookPages;
 import org.cog.hymnchtv.ui.playlist.AddToPlaylistDialog;
@@ -327,8 +329,9 @@ public class ContentHandler extends BaseActivity implements JumpHost {
         return mFavorites != null && mFavorites.isMarked(type, no);
     }
 
-    public boolean canToggleFavorite() {
-        return mFavorites != null && mFavorites.canToggle();
+    /** True when type/no is the hymn on screen and its favourite state is known (other pages of the pager must not toggle it). */
+    public boolean canToggleFavorite(String type, int no) {
+        return mFavorites != null && mFavorites.canToggle(type, no);
     }
 
     /** Notes of type/no when it is the hymn on screen and the count is known; -1 otherwise. */
@@ -1243,12 +1246,16 @@ public class ContentHandler extends BaseActivity implements JumpHost {
         // the DB and file lookups run on AppExecutors.io, a result for a hymn the user has left is dropped.
         final String hymnType = mHymnType;
         final int hymnNo = mHymnNo;
-        // Shown in the reader's lyrics script; mHymnInfo stays Simplified because file names and searches derive from it
+        // Shown in the reader's lyrics script; mHymnInfo (with number and note) stays Simplified because file names and searches derive from it
         final HantVariant variant = LyricsScript.hantVariant(this);
-        final String hymnInfo = (variant == null) ? mHymnInfo : getHymnInfo(variant);
-        AppExecutors.ioThenMain("hymn-media-state", this, () -> getHymnMediaState(hymnType, hymnNo), isAvailable -> {
+        // The card shows the full title as the lyrics page does (category in, no "(英n)" note); the fallbacks keep the old text
+        final String fallbackInfo = (variant == null) ? mHymnInfo : getHymnInfo(variant);
+        AppExecutors.ioThenMain("hymn-media-state", this, () -> {
+            String fullTitle = AssetHymnTitles.from(this, variant).lookupFull(hymnType, hymnNo);
+            return new Pair<>(fullTitle != null ? fullTitle : fallbackInfo, getHymnMediaState(hymnType, hymnNo));
+        }, info -> {
             if (hymnNo == mHymnNo && hymnType.equals(mHymnType)) {
-                mMediaGuiController.initHymnInfo(hymnInfo, isAvailable);
+                mMediaGuiController.initHymnInfo(info.first, info.second);
             }
         }, () -> { });
     }

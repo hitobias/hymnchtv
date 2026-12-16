@@ -61,14 +61,14 @@ class KeypadSizer(
         }
         val portrait = views.root.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         // The fixed part is always measured as if the layout were not compact, so the plan never feeds back on itself
-        if (compactApplied) fixedPx += (HomeFit.COMPACT_SAVING_DP * density).toInt()
+        if (isLaidOutCompact(density)) fixedPx += compactSavingPx(density)
         val plan = HomeFit.plan(
             HomeFit.Input(
                 availableDp = (viewport.height - chromePx) / density,
                 fixedDp = fixedPx / density,
                 recentHeaderDp = headerPx / density,
                 recentTotal = recent.total,
-                compactSavingDp = HomeFit.COMPACT_SAVING_DP,
+                compactSavingDp = compactSavingPx(density) / density,
                 portrait = portrait,
             ),
         )
@@ -93,16 +93,31 @@ class KeypadSizer(
 
     private var compactApplied = false
 
-    /** Tightens the gaps (10 to 6dp) and the preview's padding (14 to 6dp): [HomeFit.COMPACT_SAVING_DP] in all. */
+    /** What the measured heights reflect: right after [setCompact] the old spacing is still on screen until the next layout. */
+    private fun isLaidOutCompact(density: Float): Boolean =
+        views.actionArea.top - views.keypadArea.bottom < (COMPACT_GAP_DP + NORMAL_GAP_DP) / 2 * density
+
+    private fun gapPx(compact: Boolean, density: Float) = ((if (compact) COMPACT_GAP_DP else NORMAL_GAP_DP) * density).toInt()
+
+    private fun padPx(compact: Boolean, density: Float) = ((if (compact) COMPACT_PAD_DP else NORMAL_PAD_DP) * density).toInt()
+
+    /** What [setCompact] really saves, to the pixel ([HomeFit.COMPACT_SAVING_DP]): a wrong value makes the page switch back and forth on every frame. */
+    private fun compactSavingPx(density: Float): Int =
+        gapViews.size * (gapPx(false, density) - gapPx(true, density)) + 2 * (padPx(false, density) - padPx(true, density))
+
+    /** Tightens the gaps (8 to 4dp) and the preview card by its top and bottom padding (10 to 2dp). */
     private fun setCompact(compact: Boolean, density: Float) {
         if (compact == compactApplied) return
         compactApplied = compact
-        val gap = ((if (compact) COMPACT_GAP_DP else NORMAL_GAP_DP) * density).toInt()
         gapViews.forEach { v ->
-            (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp -> lp.topMargin = gap; v.layoutParams = lp }
+            (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp -> lp.topMargin = gapPx(compact, density); v.layoutParams = lp }
         }
-        val pad = ((if (compact) COMPACT_PAD_DP else NORMAL_PAD_DP) * density).toInt()
-        views.previewArea.setPadding(pad, pad, pad, pad)
+        views.previewArea.run {
+            val pad = padPx(compact, density)
+            // The card has a fixed height (PreviewHeightFitter) that includes its padding
+            if (layoutParams.height > 0) layoutParams = layoutParams.apply { height += 2 * pad - paddingTop - paddingBottom }
+            setPadding(paddingLeft, pad, paddingRight, pad)
+        }
     }
 
     /** Last resort: while the page scrolls, the Open row stays at the viewport's bottom edge (above the navigation bar). */
@@ -122,9 +137,9 @@ class KeypadSizer(
     }
 
     private companion object {
-        const val NORMAL_GAP_DP = 10f
-        const val COMPACT_GAP_DP = 6f
-        const val NORMAL_PAD_DP = 14f
-        const val COMPACT_PAD_DP = 6f
+        const val NORMAL_GAP_DP = 8f
+        const val COMPACT_GAP_DP = 4f
+        const val NORMAL_PAD_DP = 10f
+        const val COMPACT_PAD_DP = 2f
     }
 }

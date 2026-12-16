@@ -51,6 +51,25 @@ class LyricsTypographyTest : LyricsTestBase() {
     }
 
     @Test
+    fun numberAndBookShareTheFirstLineAndTheFirstVerseIsHigh() {
+        launch(MainActivity.HYMN_DB, 5).use { s ->
+            val text = shownText(s)
+            assertThat(text.lines()[0]).matches("5\u3000.+")
+            // 1/3 of the screen height: the header (number + book, title, metre) must not eat the page
+            val y = s.read { a ->
+                val view = listOf(R.id.lyrics_simplified, R.id.lyrics_traditional).map { page(a)!!.findViewById<TextView>(it) }
+                    .first { it.visibility == View.VISIBLE }
+                val marker = view.text.indexOf("\n\u4e00\n") + 1
+                val at = IntArray(2).also { view.getLocationOnScreen(it) }
+                at[1] + view.totalPaddingTop + view.layout.getLineTop(view.layout.getLineForOffset(marker)) -
+                    page(a)!!.findViewById<View>(R.id.lyrics_scroll).scrollY
+            }
+            val height = s.read { it.resources.displayMetrics.heightPixels }
+            assertThat(y.toFloat() / height).isLessThan(1f / 3)
+        }
+    }
+
+    @Test
     fun aLoneChorusLabelIndentsItsBody() {
         launch(MainActivity.HYMN_ER, 4).use { s ->
             val text = shownText(s)

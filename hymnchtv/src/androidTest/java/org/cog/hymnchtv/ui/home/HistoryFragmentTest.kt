@@ -25,7 +25,13 @@ import org.cog.hymnchtv.hymnhistory.HistoryRecord
 import org.cog.hymnchtv.notebook.model.HymnTypes
 import org.cog.hymnchtv.persistance.DatabaseBackend
 import org.cog.hymnchtv.ui.FragmentHost
+import org.cog.hymnchtv.lyrics.LyricsScript
 import org.cog.hymnchtv.ui.picker.HymnLabels
+import org.cog.hymnchtv.ui.titles.AssetHymnTitles
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
+import androidx.test.espresso.matcher.ViewMatchers.hasSibling
+import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import org.cog.hymnchtv.ui.picker.PickerTestSupport
 import org.cog.hymnchtv.ui.picker.PickerTestSupport.ctx
 import org.hamcrest.CoreMatchers.allOf
@@ -55,11 +61,20 @@ class HistoryFragmentTest {
         onView(withId(R.id.history_list)).check(matches(isDisplayed()))
     }
 
-    private fun chipLabel(no: Int) = HymnLabels.chip(ctx, HymnRef(HymnTypes.DB, no))
+    /** The number the home list shows for a main-book hymn; its title is the lyrics file's, whatever the record stored. */
+    private fun numberOf(no: Int) = no.toString()
+
+    private fun fullTitle(no: Int) = AssetHymnTitles.from(ctx, LyricsScript.hantVariant(ctx)).lookupFull(HymnTypes.DB, no)!!
+
+    /** A title on the history page; the home page behind it lists the same hymns. */
+    private fun onPage(no: Int) = allOf(withText(fullTitle(no)), isDescendantOfA(withId(R.id.history_list)))
+
+    private fun rowMenu(no: Int) =
+        onView(allOf(withId(R.id.row_action), hasSibling(hasDescendant(onPage(no))), isDisplayed()))
 
     @Test @QuickTest fun recentRowsShowAtMostFiveNewestFirst() {
         PickerTestSupport.resetHistory(*records(12))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
                     val chips = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips)
@@ -68,7 +83,7 @@ class HistoryFragmentTest {
                     assertThat(chips.childCount).isAtMost(5)
                     if (scroller.scrollingAllowed) assertThat(chips.childCount).isEqualTo(5)
                     assertThat(chips.childCount).isGreaterThan(0)
-                    assertThat(chips.getChildAt(0).findViewById<TextView>(R.id.tv_recent_label_item).text.toString()).isEqualTo(chipLabel(12))
+                    assertThat(chips.getChildAt(0).findViewById<TextView>(R.id.row_no).text.toString()).isEqualTo(numberOf(12))
                 }
             }
         }
@@ -76,7 +91,7 @@ class HistoryFragmentTest {
 
     @Test @QuickTest fun emptyHistoryShowsTheEmptyStateAndKeepsTheAllHistoryEntry() {
         PickerTestSupport.resetHistory()
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
                     assertThat(a.findViewById<View>(R.id.recentArea).visibility).isEqualTo(View.VISIBLE)
@@ -98,46 +113,75 @@ class HistoryFragmentTest {
         }
     }
 
-    @Test @QuickTest fun historyPageListsRecordsAndTheTrailingButtonDeletes() {
+    @Test @QuickTest fun historyPageListsRecordsAndTheRowMenuDeletes() {
         PickerTestSupport.resetHistory(*records(2))
         PickerTestSupport.launch { scenario ->
             openHistoryPage()
             FragmentHost.eventually {
                 scenario.onActivity { a -> assertThat((a.findViewById<RecyclerView>(R.id.history_list).adapter as HistoryAdapter).currentList.filterIsInstance<HistoryItem.Row>()).hasSize(2) }
             }
-            onView(allOf(withId(R.id.b_delete_in_list), androidx.test.espresso.matcher.ViewMatchers.hasSibling(withText(containsString("標題2"))))).perform(click())
+            FragmentHost.eventually { rowMenu(2).check(matches(isDisplayed())) }
+            rowMenu(2).perform(click())
+            onView(withText(R.string.delete)).inRoot(isPlatformPopup()).perform(click())
             FragmentHost.eventually(DELETE_TIMEOUT_MS) { assertThat(DatabaseBackend.getInstance(ctx).historyRecords).hasSize(1) }
         }
+    }
+
+    @Test fun undoPutsTheDeletedRecordBackWithItsOwnTime() {
+        PickerTestSupport.resetHistory(*records(2))
+        PickerTestSupport.launch {
+            openHistoryPage()
+            FragmentHost.eventually { rowMenu(2).check(matches(isDisplayed())) }
+            rowMenu(2).perform(click())
+            onView(withText(R.string.delete)).inRoot(isPlatformPopup()).perform(click())
+            FragmentHost.eventually(DELETE_TIMEOUT_MS) { assertThat(DatabaseBackend.getInstance(ctx).historyRecords).hasSize(1) }
+            onView(withText(R.string.fav_undo)).perform(click())
+            FragmentHost.eventually(DELETE_TIMEOUT_MS) {
+                assertThat(DatabaseBackend.getInstance(ctx).historyRecords.map { it.hymnNo to it.timeStamp }).containsExactly(1 to 1001L, 2 to 1002L)
+            }
+        }
+    }
+
+    @Test fun undoKeepsANewerRecordOfTheSameHymn() {
+        val deleted = HistoryRecord(HymnTypes.DB, 2, false, "標題2", 1002L)
+        PickerTestSupport.resetHistory(*records(2))
+        val backend = DatabaseBackend.getInstance(ctx)
+        backend.deleteHymnHistory(deleted)
+        backend.storeHymnHistory(HistoryRecord(HymnTypes.DB, 2, false, "標題2", 9000L))
+        var written: Boolean? = null
+        org.cog.hymnchtv.ui.home.HistoryActions.restore(ctx, deleted) { written = it }
+        FragmentHost.eventually(DELETE_TIMEOUT_MS) { assertThat(written).isEqualTo(false) }
+        assertThat(backend.historyRecords.single { it.hymnNo == 2 }.timeStamp).isEqualTo(9000L)
     }
 
     @Test @QuickTest fun swipingARowDeletesIt() {
         PickerTestSupport.resetHistory(*records(2))
         PickerTestSupport.launch {
             openHistoryPage()
-            FragmentHost.eventually { onView(withText(containsString("標題2"))).check(matches(isDisplayed())) }
-            onView(withText(containsString("標題2"))).perform(swipeLeft())
+            FragmentHost.eventually { onView(onPage(2)).check(matches(isDisplayed())) }
+            onView(onPage(2)).perform(swipeLeft())
             FragmentHost.eventually(DELETE_TIMEOUT_MS) { assertThat(DatabaseBackend.getInstance(ctx).historyRecords.map { r -> r.hymnNo }).containsExactly(1) }
         }
     }
 
-    @Test fun longPressOnARowAsksBeforeDeleting() {
+    @Test fun longPressOnARowOpensTheSameMenuAsTheTrailingButton() {
         PickerTestSupport.resetHistory(*records(1))
         PickerTestSupport.launch {
             openHistoryPage()
-            FragmentHost.eventually { onView(withText(containsString("標題1"))).check(matches(isDisplayed())) }
-            onView(withText(containsString("標題1"))).perform(longClick())
-            onView(allOf(withId(androidx.appcompat.R.id.alertTitle), withText(R.string.delete))).inRoot(isDialog()).check(matches(isDisplayed()))
-            assertThat(DatabaseBackend.getInstance(ctx).historyRecords).hasSize(1)
-            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+            FragmentHost.eventually { onView(onPage(1)).check(matches(isDisplayed())) }
+            onView(onPage(1)).perform(longClick())
+            onView(withText(R.string.playlist_menu_add)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
+            onView(withText(R.string.delete)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
             assertThat(DatabaseBackend.getInstance(ctx).historyRecords).hasSize(1)
         }
     }
 
     @Test fun chipLongPressRemovesTheRecordAfterConfirmation() {
         PickerTestSupport.resetHistory(*records(1))
-        PickerTestSupport.launch {
-            FragmentHost.eventually { onView(withText(chipLabel(1))).check(matches(withEffectiveVisibility(androidx.test.espresso.matcher.ViewMatchers.Visibility.VISIBLE))) }
-            onView(withText(chipLabel(1))).perform(scrollTo(), longClick())
+        PickerTestSupport.launchOnTallPhone {
+            val row = allOf(withId(R.id.row_no), withText(numberOf(1)))
+            FragmentHost.eventually { onView(row).check(matches(withEffectiveVisibility(androidx.test.espresso.matcher.ViewMatchers.Visibility.VISIBLE))) }
+            onView(row).perform(scrollTo(), longClick())
             onView(allOf(withText(R.string.delete), isAssignableFrom(Button::class.java))).inRoot(isDialog()).perform(click())
             FragmentHost.eventually { assertThat(DatabaseBackend.getInstance(ctx).historyRecords).isEmpty() }
         }
@@ -150,31 +194,35 @@ class HistoryFragmentTest {
 
     private fun dated(no: Int, whenMillis: Long) = HistoryRecord(HymnTypes.DB, no, false, "標題$no", whenMillis)
 
-    @Test fun chipsShowTimeYesterdayWeekdayAndDate() {
-        val now = System.currentTimeMillis()
-        // records are stored with their own times; the list is newest first
-        val today = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 1) }.timeInMillis
-        PickerTestSupport.resetHistory(dated(1, today), dated(2, at(1, 12, 0)), dated(3, at(3, 12, 0)), dated(4, at(30, 12, 0)))
-        PickerTestSupport.launch { scenario ->
+    /** The newest row of the home list for a history of one record (how many rows fit depends on the screen). */
+    private fun firstRowTimeAndDescription(record: HistoryRecord): Pair<String, String> {
+        var out: Pair<String, String>? = null
+        PickerTestSupport.resetHistory(record)
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
-                    val chips = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips)
-                    fun whenOf(no: Int): String {
-                        val label = chipLabel(no)
-                        val item = (0 until chips.childCount).map { chips.getChildAt(it) }
-                            .first { it.findViewById<TextView>(R.id.tv_recent_label_item).text == label }
-                        return item.findViewById<TextView>(R.id.tv_recent_when).text.toString()
-                    }
-                    assertThat(whenOf(1)).isEqualTo(org.cog.hymnchtv.ui.home.HistoryTimeText.clock(a, today))
-                    assertThat(whenOf(2)).isEqualTo(a.getString(R.string.c_date_yesterday))
-                    assertThat(whenOf(3)).isEqualTo(android.text.format.DateUtils.formatDateTime(a, at(3, 12, 0), android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY))
-                    assertThat(whenOf(4)).isNotEmpty()
-                    assertThat(whenOf(4)).doesNotContain(":")
-                    val first = chips.getChildAt(0)
-                    assertThat(first.contentDescription.toString()).contains(HymnLabels.headline(a, HymnRef(HymnTypes.DB, 1)).substringBefore(' '))
+                    val first = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).getChildAt(0)
+                    assertThat(first).isNotNull()
+                    out = first.findViewById<TextView>(R.id.row_sub).text.toString() to first.contentDescription.toString()
                 }
             }
         }
+        return out!!
+    }
+
+    @Test fun chipsShowTimeYesterdayWeekdayAndDate() {
+        val now = System.currentTimeMillis()
+        val today = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 1) }.timeInMillis
+        val (todayText, description) = firstRowTimeAndDescription(dated(1, today))
+        assertThat(todayText).isEqualTo(org.cog.hymnchtv.ui.home.HistoryTimeText.clock(ctx, today))
+        assertThat(description).contains(HymnLabels.headline(ctx, HymnRef(HymnTypes.DB, 1)).substringBefore(' '))
+        assertThat(firstRowTimeAndDescription(dated(2, at(1, 12, 0))).first).isEqualTo(ctx.getString(R.string.c_date_yesterday))
+        assertThat(firstRowTimeAndDescription(dated(3, at(3, 12, 0))).first).isEqualTo(
+            android.text.format.DateUtils.formatDateTime(ctx, at(3, 12, 0), android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY),
+        )
+        val older = firstRowTimeAndDescription(dated(4, at(30, 12, 0))).first
+        assertThat(older).isNotEmpty()
+        assertThat(older).doesNotContain(":")
     }
 
     @Test fun historyPageGroupsByDayWithHeadingsAndShowsTimes() {

@@ -24,4 +24,8 @@
     <string name="c_aa_mode">Display</string>
     <string name="c_aa_settings">Reading settings</string>
     <string name="c_aa_theme_selected">%1$s, selected</string>
+    <!-- 1.7.0: add button of the top bar and the player card's overflow -->
+    <string name="c_lyrics_add">Add</string>
+    <string name="c_player_more">Player options</string>
+    <string name="c_auto_stream_next">Play the next hymn automatically</string>
 </resources>
