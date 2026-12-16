@@ -138,10 +138,10 @@ class HomeOnePageTest {
         }
     }
 
-    /** Run at 411x731dp: there the first row only fits with the compact spacing, which used to be measured before it was laid out. */
+    /** On a 411x731dp phone the first row only fits with the compact spacing, which used to be measured before it was laid out. */
     @Test fun theRecentRowsAreStillThereAfterComingBackFromSettingsInANewActivity() {
         PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 28, false, "標題", 1L))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone(heightDp = 731) { scenario ->
             fun rows(a: MainActivity) = a.findViewById<ViewGroup>(R.id.recent_chips).childCount
             waitForFit(scenario)
             Thread.sleep(1500)

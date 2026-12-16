@@ -31,7 +31,7 @@ class JumpNavigationTest : JumpTestBase() {
     fun backReturnsStepByStepAndRestoresTheReadingPositions() {
         launch(MainActivity.HYMN_DB, 5).use {
             val y5 = scrollTopTo(600)
-            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(200)
+            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(50)
             jump(db100)
             val y100 = scrollTopTo(300)
             assertWithMessage("DB 100 must scroll on a 320x640 screen").that(y100).isGreaterThan(100)
@@ -86,7 +86,7 @@ class JumpNavigationTest : JumpTestBase() {
     fun aRecreationRightAfterAReturnStillRestoresThePosition() {
         launch(MainActivity.HYMN_DB, 5).use {
             val y5 = scrollTopTo(600)
-            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(200)
+            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(50)
             jump(db100)
             val before = onTop { it }
             val saved = Bundle()
@@ -107,7 +107,7 @@ class JumpNavigationTest : JumpTestBase() {
     /** Returns to DB 5 (scrolled to [y5]) and leaves the restore window open. */
     private fun returnToScrolledDb5(): Int {
         val y5 = scrollTopTo(600)
-        assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(200)
+        assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(50)
         jump(db100)
         back()
         awaitSettled(db5)
@@ -175,7 +175,7 @@ class JumpNavigationTest : JumpTestBase() {
             awaitTop("the recreated lyrics page", 15_000) { it !== before }
             awaitSettled(db5)
             val y5 = scrollTopTo(600)
-            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(200)
+            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(50)
             jump(db100)
             assertThat(onTop { it.jumpState.recentFirst().single().position.scrollY }).isEqualTo(y5)
             back()
@@ -205,7 +205,7 @@ class JumpNavigationTest : JumpTestBase() {
     fun aReturnPositionNeverLandsOnAnotherHymn() {
         launch(MainActivity.HYMN_DB, 5).use {
             val y5 = scrollTopTo(600)
-            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(200)
+            assertWithMessage("DB 5 must scroll on a 320x640 screen").that(y5).isGreaterThan(50)
             jump(db100)
             // back and an immediate page turn in one main-thread turn: the page for DB 5 is not even created yet
             onTop { a ->

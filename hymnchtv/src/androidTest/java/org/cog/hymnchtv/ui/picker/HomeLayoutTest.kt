@@ -54,7 +54,7 @@ class HomeLayoutTest {
 
     @Test fun everyTouchTargetIsAtLeast48dpAndKeysAtLeast40dp() {
         PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 1, false, "標題", 1L))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a -> assertThat(a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).childCount).isEqualTo(1) }
             }
@@ -88,7 +88,7 @@ class HomeLayoutTest {
 
     @Test fun recentItemsShowTheirWholeNameAndTime() {
         PickerTestSupport.resetHistory(HistoryRecord(HymnTypes.DB, 123, false, "標題", System.currentTimeMillis()))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a -> assertThat(a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).childCount).isEqualTo(1) }
             }

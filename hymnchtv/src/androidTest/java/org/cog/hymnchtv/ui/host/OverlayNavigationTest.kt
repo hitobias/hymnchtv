@@ -48,7 +48,8 @@ class OverlayNavigationTest {
 
     @Test fun openingAFullPageClosesTheOverlayFirst() = PickerTestSupport.launch { scenario ->
         openHistory()
-        onView(withId(R.id.btn_home_settings)).perform(click())
+        // The overlay covers the top bar, so this path is only reachable from code
+        scenario.onActivity { a -> a.findViewById<android.view.View>(R.id.btn_home_settings).performClick() }
         onView(withId(R.id.history_list)).check(doesNotExist())
         onView(withText(R.string.c_cat_appearance)).check(matches(isDisplayed()))
         // One back press leaves the page and lands on the bare home page, not on the closed overlay

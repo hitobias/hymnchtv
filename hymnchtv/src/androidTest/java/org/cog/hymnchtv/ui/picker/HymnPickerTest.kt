@@ -104,7 +104,7 @@ class HymnPickerTest {
         onView(withId(R.id.title_preview)).check(matches(withText(ctx.getString(R.string.c_preview_invalid, HymnLabels.longName(ctx, HymnSource.BB), "40"))))
         onView(withId(R.id.btn_open)).check(matches(not(isEnabled())))
         val dbChip = androidx.test.espresso.matcher.ViewMatchers.withText(HymnLabels.sourceName(ctx, HymnSource.DB))
-        onView(org.hamcrest.CoreMatchers.allOf(dbChip, androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.also_in_group)))).perform(click())
+        onView(org.hamcrest.CoreMatchers.allOf(dbChip, androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.also_in_group)))).perform(scrollTo(), click())
         scenario.onActivity { a ->
             assertThat(a.findViewById<com.google.android.material.button.MaterialButton>(R.id.bs_db).isChecked).isTrue()
         }
@@ -132,7 +132,7 @@ class HymnPickerTest {
         pick(R.id.n11)
         type("254")
         val other = HymnLabels.headline(ctx, org.cog.hymnchtv.hymn.HymnRef(HymnTypes.DB, 211))
-        onView(org.hamcrest.CoreMatchers.allOf(withText(other), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.also_in_group)))).perform(click())
+        onView(org.hamcrest.CoreMatchers.allOf(withText(other), androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA(withId(R.id.also_in_group)))).perform(scrollTo(), click())
         noteShows(HymnLabels.headline(ctx, org.cog.hymnchtv.hymn.HymnRef(HymnTypes.DB, 211)))
     }
 

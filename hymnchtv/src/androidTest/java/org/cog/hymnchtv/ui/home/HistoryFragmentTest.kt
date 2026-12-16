@@ -198,7 +198,7 @@ class HistoryFragmentTest {
     private fun firstRowTimeAndDescription(record: HistoryRecord): Pair<String, String> {
         var out: Pair<String, String>? = null
         PickerTestSupport.resetHistory(record)
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
                     val first = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips).getChildAt(0)
