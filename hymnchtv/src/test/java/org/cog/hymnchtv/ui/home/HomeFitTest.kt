@@ -214,6 +214,14 @@ class HomeFitTest {
         assertThat(p.recentCount).isEqualTo(5)
     }
 
+    /** Landscape has two columns, so tightening saves less than assumed and the layout would switch back and forth forever. */
+    @Test fun landscapeNeverTurnsCompact() {
+        for (available in 300..900) {
+            val p = HomeFit.plan(HomeFit.Input(available.toFloat(), FIXED, 48f, 5, HomeFit.COMPACT_SAVING_DP, portrait = false))
+            assertThat(p.compact).isFalse()
+        }
+    }
+
     private companion object {
         const val FIXED = 240f
 

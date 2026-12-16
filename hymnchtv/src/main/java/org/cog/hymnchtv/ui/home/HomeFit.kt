@@ -65,7 +65,8 @@ object HomeFit {
         if (left < 0f) return squeeze(input, wanted)
         val roomy = fill(input, wanted, left, compact = false)
         // With a history, showing the first row matters more than the roomy spacing: tighten before giving the row up
-        if (wanted > 0 && roomy.recentCount == 0 && left + input.compactSavingDp >= RECENT_ROW_DP) {
+        // (portrait only: landscape has two columns, where tightening does not save [COMPACT_SAVING_DP])
+        if (input.portrait && wanted > 0 && roomy.recentCount == 0 && left + input.compactSavingDp >= RECENT_ROW_DP) {
             return fill(input, wanted, left + input.compactSavingDp, compact = true)
         }
         return roomy
