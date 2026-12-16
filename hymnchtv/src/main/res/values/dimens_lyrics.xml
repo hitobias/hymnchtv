@@ -2,9 +2,9 @@
 <resources>
     <!-- Lyrics page type sizes (1.2.0); they follow the global type scale -->
     <dimen name="media_empty_text">@dimen/type_caption</dimen>
-    <dimen name="lyrics_header_number">@dimen/type_display</dimen>
+    <dimen name="lyrics_header_number">36sp</dimen>
     <dimen name="lyrics_header_book">@dimen/type_caption</dimen>
     <dimen name="lyrics_header_title">@dimen/type_title</dimen>
-    <dimen name="lyrics_header_gap">24dp</dimen>
+    <dimen name="lyrics_header_gap">16dp</dimen>
     <dimen name="lyrics_chorus_bar">2dp</dimen>
 </resources>
