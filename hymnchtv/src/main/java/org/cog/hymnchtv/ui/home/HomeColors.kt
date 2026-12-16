@@ -8,15 +8,18 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.View
-import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import org.cog.hymnchtv.R
 import org.cog.hymnchtv.reading.background.BackgroundChoice
+import org.cog.hymnchtv.reading.background.BackgroundPolicy
 import org.cog.hymnchtv.reading.background.ReadingPalette
 import org.cog.hymnchtv.reading.background.UiTokens
+import org.cog.hymnchtv.ui.page.PagePalette
 import org.cog.hymnchtv.ui.picker.HymnPickerViews
+import org.cog.hymnchtv.ui.row.HymnRowColors
 import org.cog.hymnchtv.ui.picker.KaiText
 
 /**
@@ -77,7 +80,6 @@ class HomeColors(
     }
 
     private fun applyPreviewTexts(views: HymnPickerViews) {
-        views.book.setTextColor(tokens.onSurfaceMuted)
         views.entry.setTextColor(tokens.onSurface)
         views.title.setTextColor(tokens.onSurface)
         views.note.setTextColor(tokens.onSurfaceMuted)
@@ -137,6 +139,7 @@ class HomeColors(
         val pad = if (isPhoto) dp(PLATE_PAD_DP).toInt() else 0
         views.recentArea.setPadding(pad, pad, pad, pad)
         views.recentArea.background = if (isPhoto) card(tokens.surface, CARD_RADIUS_DP) else null
+        styleRecentList(views.recentChips)
     }
 
     private fun applyTypography(views: HymnPickerViews) {
@@ -149,11 +152,21 @@ class HomeColors(
         KaiText.applyForUi(views.fu, context, bold = true)
     }
 
-    /** One recent hymn: a surface card with the short name over the time. */
-    fun styleRecent(item: View) {
-        item.background = android.graphics.drawable.RippleDrawable(ripple(), card(tokens.surface, CARD_RADIUS_DP), null)
-        item.findViewById<TextView>(R.id.tv_recent_label_item).setTextColor(tokens.onSurface)
-        item.findViewById<TextView>(R.id.tv_recent_when).setTextColor(tokens.onSurfaceMuted)
+    /** Solid page colours of the same background: the recent list is one card of [HymnRow]s on it. */
+    private val page = PagePalette.from(BackgroundPolicy.tokenInput(choice))
+
+    /** The colours of every [HymnRow] on the home page. */
+    val rowColors: HymnRowColors = HymnRowColors.from(page)
+
+    /** The recent list: its rows on one rounded card (a photo's plate already is one), a hairline between them. */
+    fun styleRecentList(list: LinearLayout) {
+        list.background = if (isPhoto) null else card(page.card, CARD_RADIUS_DP)
+        list.clipToOutline = !isPhoto
+        list.dividerDrawable = GradientDrawable().apply {
+            setColor(page.divider)
+            setSize(0, 1)
+        }
+        list.showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
     }
 
     /** An "also in" chip inside the preview card: a tone fill on the card, no outline. */

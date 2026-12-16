@@ -19,7 +19,6 @@ class HymnPickerViews(val root: View) {
     val toc: MaterialButton = root.findViewById(R.id.btn_toc)
 
     val previewArea: View = root.findViewById(R.id.previewArea)
-    val book: TextView = root.findViewById(R.id.tv_book)
     val entry: TextView = root.findViewById(R.id.tv_entry)
     val title: TextView = root.findViewById(R.id.title_preview)
     val note: TextView = root.findViewById(R.id.tv_preview_note)
@@ -62,11 +61,6 @@ class HymnPickerViews(val root: View) {
 
     /** Keeps the book labels one size; replaced whenever the theme is applied. */
     var bookFitter: org.cog.hymnchtv.ui.home.BookLabelFitter? = null
-
-    /** Gives a recent-hymn item the picker's colours (its small time line is dimmer than the label). */
-    fun styleRecent(item: View) {
-        theme?.styleRecent(item)
-    }
 
     /** Gives a chip the picker's colours instead of the theme's surface colours. */
     fun styleChip(chip: com.google.android.material.chip.Chip) {

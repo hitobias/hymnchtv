@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "History & favourites" page (H3 + favourites + playlists), shown over the tabs: a Recent | Favourites | Playlists tab bar over three lists -->
+<!-- "History & favourites" page (H3 + favourites + playlists), a full page over the home page: title bar, a Recent | Favourites | Playlists tab bar over three lists of cards. HistoryFragment paints it from the page palette. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/history_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+
+    <org.cog.hymnchtv.ui.page.PageTitleBar
+        android:id="@+id/history_title_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:pageTitle="@string/c_history_title" />
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/history_tabs"
@@ -21,7 +28,9 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/history_list"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp" />
 
         <TextView
             android:id="@+id/tv_history_empty"
@@ -32,13 +41,14 @@
             android:padding="24dp"
             android:text="@string/c_history_empty"
             android:textAppearance="@style/TextAppearance.Hymnal.Body"
-            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/favorites_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp"
             android:visibility="gone" />
 
         <TextView
@@ -50,7 +60,6 @@
             android:padding="24dp"
             android:text="@string/fav_empty"
             android:textAppearance="@style/TextAppearance.Hymnal.Body"
-            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <include

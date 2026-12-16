@@ -8,7 +8,13 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.cog.hymnchtv.R
+import org.cog.hymnchtv.hymn.HymnRef
 import org.cog.hymnchtv.hymnhistory.HistoryRecord
+import org.cog.hymnchtv.ui.page.PagePalette
+import org.cog.hymnchtv.ui.picker.HymnLabels
+import org.cog.hymnchtv.ui.row.HymnRow
+import org.cog.hymnchtv.ui.row.HymnRowColors
+import org.cog.hymnchtv.ui.row.RowCards
 import java.util.TimeZone
 
 /** One line of the history page: a day heading or a record. */
@@ -18,17 +24,20 @@ sealed interface HistoryItem {
     data class Row(val record: HistoryRecord, val time: String, val spoken: String) : HistoryItem
 }
 
-/** The history page: records grouped under day headings; tap opens, the trailing button or a swipe deletes, a long press asks first. */
+/**
+ * The history page: records grouped under day headings in cards, each a [HymnRow] with the lyrics page title. Tap opens; the
+ * trailing ⋮ or a long press asks [onMenu] for the row's menu (add to a playlist, delete); a swipe deletes.
+ */
 class HistoryAdapter(
     private val onOpen: (HistoryRecord) -> Unit,
-    private val onDelete: (HistoryRecord) -> Unit,
-    private val onLongPress: (HistoryRecord) -> Unit,
+    private val onMenu: (HistoryRecord, View) -> Unit,
 ) : ListAdapter<HistoryItem, RecyclerView.ViewHolder>(DIFF) {
+    /** The page colours and the full titles; set by the page, which then calls notifyDataSetChanged. */
+    var palette: PagePalette? = null
+    var titles: Map<HymnRef, String> = emptyMap()
 
     class RowHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val name: TextView = view.findViewById(R.id.tv_item_name)
-        val time: TextView = view.findViewById(R.id.tv_item_time)
-        val delete: View = view.findViewById(R.id.b_delete_in_list)
+        val row = HymnRow(view)
     }
 
     class HeaderHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -45,22 +54,33 @@ class HistoryAdapter(
         return if (viewType == TYPE_HEADER) {
             HeaderHolder(inflater.inflate(R.layout.row_history_header, parent, false))
         } else {
-            RowHolder(inflater.inflate(R.layout.row_history, parent, false))
+            RowHolder(inflater.inflate(R.layout.row_hymn, parent, false))
         }
     }
 
+    /** Whether the row at [position] closes its day's card (the next item is a heading or there is none). */
+    fun isLastInCard(position: Int): Boolean =
+        getItem(position) is HistoryItem.Row && (position == itemCount - 1 || getItem(position + 1) is HistoryItem.Header)
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val pal = palette ?: return
         when (val item = getItem(position)) {
-            is HistoryItem.Header -> (holder as HeaderHolder).text.text = item.text
+            is HistoryItem.Header -> (holder as HeaderHolder).text.apply {
+                text = item.text
+                setTextColor(pal.category)
+            }
             is HistoryItem.Row -> {
                 holder as RowHolder
-                holder.name.text = item.record.toString()
-                holder.time.text = item.time
+                val ctx = holder.itemView.context
+                val ref = HistoryActions.refOf(item.record)
+                val title = titles[ref]
+                holder.row.bind(ref, title, item.time, HymnRowColors.from(pal))
+                holder.row.setAction(R.drawable.ic_sym_more_vert, ctx.getString(R.string.c_lyrics_more)) { onMenu(item.record, it) }
+                RowCards.paint(holder.itemView, pal, position == 0 || getItem(position - 1) is HistoryItem.Header, isLastInCard(position))
                 holder.itemView.contentDescription =
-                    holder.itemView.context.getString(R.string.c_when_desc, item.record.toString(), item.spoken)
+                    ctx.getString(R.string.c_when_desc, HymnLabels.spoken(ctx, ref, title ?: item.record.hymnTitle), item.spoken)
                 holder.itemView.setOnClickListener { onOpen(item.record) }
-                holder.itemView.setOnLongClickListener { onLongPress(item.record); true }
-                holder.delete.setOnClickListener { onDelete(item.record) }
+                holder.itemView.setOnLongClickListener { onMenu(item.record, holder.itemView.findViewById(R.id.row_action)); true }
             }
         }
     }

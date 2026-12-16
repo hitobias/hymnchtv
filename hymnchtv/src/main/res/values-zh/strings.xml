@@ -163,13 +163,13 @@
     <string name="hymn_bb">补充</string>
     <string name="hymn_db">大本</string>
     <string name="hymn_content">内容</string>
-    <string name="hymn_er">儿诗</string>
+    <string name="hymn_er">儿童</string>
     <string name="hymn_fu">附歌</string>
     <string name="hymn_lyrics">歌词</string>
     <string name="hymn_score">歌谱</string>
-    <string name="hymn_xb">新颂</string>
+    <string name="hymn_xb">新歌</string>
     <string name="hymn_xg">新诗</string>
-    <string name="hymn_yb"><u>青年</u></string>
+    <string name="hymn_yb">青年</string>
 
     <string name="hymn_toc">目录</string>
     <string name="hymn_category">诗歌类别</string>
@@ -195,8 +195,8 @@
     <string name="hymn_title_mc_bb">补充 %1$d: %2$s</string>
     <string name="hymn_title_mc_db">大本 %1$d: %2$s</string>
     <string name="hymn_title_mc_dbs">大本 附%1$d: %2$s</string>
-    <string name="hymn_title_mc_er">儿诗 %1$d: %2$s</string>
-    <string name="hymn_title_mc_xb">新颂 %1$d: %2$s</string>
+    <string name="hymn_title_mc_er">儿童 %1$d: %2$s</string>
+    <string name="hymn_title_mc_xb">新歌 %1$d: %2$s</string>
     <string name="hymn_title_mc_xg">新诗 %1$d: %2$s</string>
     <string name="hymn_title_mc_yb">青年 %1$d: %2$s</string>
     <string name="hymn_title_mc_ybs">青年 附%1$d: %2$s</string>
@@ -238,13 +238,13 @@
     <!-- 背景颜色 -->
 
     <!-- Theme -->
-    <string name="theme_menu">应用界面主题</string>
+    <string name="theme_menu">外观</string>
     <string name="theme_dark">深色</string>
     <string name="theme_light">浅色</string>
     <string name="score_color_change">简谱颜色切换</string>
 
     <!-- Locale -->
-    <string name="locale_menu">应用界面语言</string>
+    <string name="locale_menu">语言</string>
     <string name="locale_system">跟随系统</string>
     <string name="lyrics_default_title">歌词默认语言</string>
     <string name="lyrics_follow_ui">跟随界面语言</string>
@@ -269,7 +269,7 @@
     <string name="noti_channel_SILENT_GROUP">Silent Notification</string>
 
     <string name="permission_request">权限请求</string>
-    <string name="permission_settings">安卓权限设置</string>
+    <string name="permission_settings">App 权限</string>
     <string name="permission_notifications_request">通知权限请求</string>
     <string name="permission_notifications_required">在您授予权限请求之前，来自诗歌本的通知将被禁用</string>
 

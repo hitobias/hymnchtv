@@ -57,7 +57,7 @@ class OverlayNavigationTest {
     }
 
     @Test fun backOrderIsOverlayThenFullPageThenHome() = PickerTestSupport.launch { scenario ->
-        onView(withId(R.id.btn_home_toc)).perform(click())
+        onView(withId(R.id.btn_toc)).perform(click())
         onView(withId(R.id.toc_books)).check(matches(isDisplayed()))
         scenario.onActivity { a -> assertThat(a.supportFragmentManager.backStackEntryCount).isEqualTo(1) }
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }

@@ -2,7 +2,6 @@
 <resources>
     <!-- Sub-project C: modern UI -->
     <string name="c_nav_home">Home</string>
-    <string name="c_nav_toc">Contents</string>
     <string name="c_nav_settings">Settings</string>
     <string name="c_next_hymn">Next</string>
     <string name="c_history_delete">Delete from history</string>
@@ -60,8 +59,8 @@
     <string name="c_chip_remove_action">Remove from recent</string>
     <string name="c_set_next">Play next</string>
     <string name="c_search_title">Search</string>
-    <string name="c_scope_current">Only %1$s</string>
-    <string name="c_scope_all">All books</string>
+    <string name="c_scope_current">%1$s</string>
+    <string name="c_scope_all">All hymnals</string>
     <string name="c_search_empty_hint">Type a title or part of the lyrics</string>
     <string name="c_search_loading">Searching</string>
     <string name="c_search_status_count">%1$d hymns found</string>
@@ -84,4 +83,8 @@
     <string name="c_search_empty_title">No hymns found</string>
     <string name="c_press_back_again">Press back again to exit</string>
     <string name="c_settings_update_desc">Settings (update available)</string>
+    <string name="c_search_recent_title">Recent searches</string>
+    <string name="c_search_recent_clear">Clear</string>
+    <string name="c_search_opened_title">Recently opened</string>
+    <string name="c_history_removed">Removed from recent</string>
 </resources>

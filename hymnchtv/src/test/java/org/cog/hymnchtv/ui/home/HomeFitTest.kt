@@ -186,6 +186,34 @@ class HomeFitTest {
         }
     }
 
+    @Test fun theFirstRecentRowBeatsRoomySpacingWhenThereIsHistory() {
+        // 4dp short of one row at normal spacing; compact spacing saves enough
+        val roomy = FIXED + 48f + HomeFit.KEYPAD_MIN_DP + HomeFit.SAFETY_DP + HomeFit.RECENT_ROW_DP - 4f
+        val p = plan(available = roomy, recent = 3, saving = HomeFit.COMPACT_SAVING_DP)
+        assertThat(p.recentCount).isAtLeast(1)
+        assertThat(p.compact).isTrue()
+        assertThat(p.scrollable).isFalse()
+        assertThat(p.keyHeightDp).isAtLeast(48f)
+    }
+
+    @Test fun noHistoryNeverCompactsJustToMakeRoom() {
+        val roomy = FIXED + 48f + HomeFit.KEYPAD_MIN_DP + HomeFit.SAFETY_DP + HomeFit.RECENT_ROW_DP - 4f
+        assertThat(plan(available = roomy, recent = 0, saving = HomeFit.COMPACT_SAVING_DP).compact).isFalse()
+    }
+
+    @Test fun compactSpacingIsNotUsedWhenEvenItCannotHoldARow() {
+        val tight = FIXED + 48f + HomeFit.KEYPAD_MIN_DP + HomeFit.SAFETY_DP + 2f
+        val p = plan(available = tight, recent = 3, saving = 4f)
+        assertThat(p.recentCount).isEqualTo(0)
+        assertThat(p.compact).isFalse()
+    }
+
+    @Test fun compactSpacingShowsMoreRowsOnceItIsChosen() {
+        val p = plan(available = 900f, recent = 5, saving = HomeFit.COMPACT_SAVING_DP)
+        assertThat(p.compact).isFalse()
+        assertThat(p.recentCount).isEqualTo(5)
+    }
+
     private companion object {
         const val FIXED = 240f
 

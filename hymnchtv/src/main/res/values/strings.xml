@@ -169,7 +169,7 @@
     <string name="hymn_score">Score</string>
     <string name="hymn_xb">Xin Song</string>
     <string name="hymn_xg">Xin Shi</string>
-    <string name="hymn_yb"><u>Qing Nian</u></string>
+    <string name="hymn_yb">Qing Nian</string>
 
     <string name="hymn_toc">TOC</string>
     <string name="hymn_category">Category</string>
@@ -209,8 +209,8 @@
     <string name="hymn_title_mc_bb">补充 %1$d: %2$s</string>
     <string name="hymn_title_mc_db">大本 %1$d: %2$s</string>
     <string name="hymn_title_mc_dbs">大本 附%1$d: %2$s</string>
-    <string name="hymn_title_mc_er">儿诗 %1$d: %2$s</string>
-    <string name="hymn_title_mc_xb">新颂 %1$d: %2$s</string>
+    <string name="hymn_title_mc_er">儿童 %1$d: %2$s</string>
+    <string name="hymn_title_mc_xb">新歌 %1$d: %2$s</string>
     <string name="hymn_title_mc_xg">新诗 %1$d: %2$s</string>
     <string name="hymn_title_mc_yb">青年 %1$d: %2$s</string>
     <string name="hymn_title_mc_ybs">青年 附%1$d: %2$s</string>
@@ -261,7 +261,7 @@
     <!--  background color -->
 
     <!-- Theme -->
-    <string name="theme_menu">Theme</string>
+    <string name="theme_menu">Appearance</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="score_color_change">NMN color change</string>
@@ -295,7 +295,7 @@
     <string name="noti_channel_SILENT_GROUP">Silent Notification</string>
 
     <string name="permission_request">Permission Request</string>
-    <string name="permission_settings">Android Permission Settings</string>
+    <string name="permission_settings">App permissions</string>
     <string name="permission_notifications_request">Notification permission request</string>
     <string name="permission_notifications_required">Notifications from Hymnch will be disabled until you grant the permission request</string>
 

@@ -80,13 +80,13 @@ class HantTitlesTest {
     @Test fun homePreviewShowsTheTraditionalTitle() = PickerTestSupport.launch {
         lyricsLang(LyricsLang.TRADITIONAL)
         PickerTestSupport.type("1")
-        FragmentHost.eventually { assertThat(previewText(it)).isEqualTo("祂的計劃（英1）") }
+        FragmentHost.eventually { assertThat(previewText(it)).isEqualTo("頌讚三一神－祂的計劃") }
     }
 
     @Test fun homePreviewShowsTheSimplifiedTitleWhenChosen() = PickerTestSupport.launch {
         lyricsLang(LyricsLang.SIMPLIFIED)
         PickerTestSupport.type("1")
-        FragmentHost.eventually { assertThat(previewText(it)).isEqualTo("祂的计划（英1）") }
+        FragmentHost.eventually { assertThat(previewText(it)).isEqualTo("颂赞三一神－祂的计划") }
     }
 
     private fun previewText(scenario: ActivityScenario<MainActivity>): String {
@@ -112,7 +112,7 @@ class HantTitlesTest {
         lyricsLang(LyricsLang.TRADITIONAL)
         PickerTestSupport.launch { scenario ->
             val titles = searchTitles(scenario, "祂的計劃")
-            assertThat(titles).contains("祂的計劃（英1）")
+            assertThat(titles).contains("頌讚三一神－祂的計劃")
             assertThat(titles.joinToString()).doesNotContain("计划")
         }
     }
@@ -121,7 +121,7 @@ class HantTitlesTest {
         lyricsLang(LyricsLang.SIMPLIFIED)
         PickerTestSupport.launch { scenario ->
             val titles = searchTitles(scenario, "祂的计划")
-            assertThat(titles).contains("祂的计划（英1）")
+            assertThat(titles).contains("颂赞三一神－祂的计划")
         }
     }
 }

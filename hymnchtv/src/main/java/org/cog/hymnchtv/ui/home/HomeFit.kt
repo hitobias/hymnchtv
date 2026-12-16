@@ -6,7 +6,7 @@ import org.cog.hymnchtv.ui.picker.KeypadMetrics
  * The one-page home (spec 2): decides, for the height the screen leaves, how many recent hymns are listed and how tall
  * the keys are. Order of priority: the fixed parts (search, books, preview, open) as measured, the keypad at its 48dp
  * minimum, the recent header (the "all history" entry is always visible), then the first [TARGET_RECENT] recent rows (spec
- * 5b: a phone must show at least three), then the keys grow up to [MAX_KEY_DP], and the remaining recent rows take what is left. When even the 48dp keys do not fit, the primary action (Open) still has to stay on screen, so the page gives up, in this
+ * 5b: a phone must show at least three; with a history the first row even takes the compact spacing before it is given up), then the keys grow up to [MAX_KEY_DP], and the remaining recent rows take what is left. When even the 48dp keys do not fit, the primary action (Open) still has to stay on screen, so the page gives up, in this
  * order: key height down to [MIN_KEY_FLOOR_DP] (recent rows already gone), then a compact preview and tighter gaps
  * ([HomeFitPlan.compact], worth [COMPACT_SAVING_DP]), then the recent header (it and the recent rows move below the fold and the page
  * scrolls, [HomeFitPlan.scrollable]), and only as the last resort the page scrolls with Open pinned to the viewport's
@@ -21,8 +21,8 @@ object HomeFit {
     /** Tallest a key grows on the home page; more height goes to the recent list. */
     const val MAX_KEY_DP = 64f
 
-    /** One recent row: a 48dp item plus the 4dp gap under it. */
-    const val RECENT_ROW_DP = 52f
+    /** One recent row: a 48dp compact hymn row plus the 1dp divider under it. */
+    const val RECENT_ROW_DP = 49f
 
     /** The empty-history hint (48dp icon, one sentence) with its spacing. */
     const val EMPTY_BLOCK_DP = 96f
@@ -33,7 +33,7 @@ object HomeFit {
     /** Shortest a key gets when the screen is too short for 48dp keys (still a 40dp-tall, full-width touch target). */
     const val MIN_KEY_FLOOR_DP = 40f
 
-    /** What [HomeFitPlan.compact] saves in portrait: preview padding 14 to 6dp (both sides) and four gaps of 10 to 6dp. */
+    /** What [HomeFitPlan.compact] saves in portrait: preview padding 10 to 2dp (both sides) and four gaps of 8 to 4dp. */
     const val COMPACT_SAVING_DP = 32f
 
     val KEYPAD_MIN_DP: Float = keypadDp(KeypadMetrics.MIN_KEY_DP)
@@ -61,8 +61,19 @@ object HomeFit {
     fun plan(input: Input): HomeFitPlan {
         val wanted = input.recentTotal.coerceIn(0, MAX_RECENT)
         val base = input.fixedDp + input.recentHeaderDp + KEYPAD_MIN_DP
-        var left = input.availableDp - SAFETY_DP - base
+        val left = input.availableDp - SAFETY_DP - base
         if (left < 0f) return squeeze(input, wanted)
+        val roomy = fill(input, wanted, left, compact = false)
+        // With a history, showing the first row matters more than the roomy spacing: tighten before giving the row up
+        if (wanted > 0 && roomy.recentCount == 0 && left + input.compactSavingDp >= RECENT_ROW_DP) {
+            return fill(input, wanted, left + input.compactSavingDp, compact = true)
+        }
+        return roomy
+    }
+
+    /** Spends [spare] dp (what is left with the keys at 48dp and the header in place): first rows, taller keys, more rows. */
+    private fun fill(input: Input, wanted: Int, spare: Float, compact: Boolean): HomeFitPlan {
+        var left = spare
         val firstRows = minOf(wanted, TARGET_RECENT, (left / RECENT_ROW_DP).toInt())
         left -= firstRows * RECENT_ROW_DP
         val extraPerKey = minOf(left / KeypadMetrics.ROWS, MAX_KEY_DP - KeypadMetrics.MIN_KEY_DP)
@@ -72,7 +83,7 @@ object HomeFit {
         val count = firstRows + moreRows
         left -= moreRows * RECENT_ROW_DP
         val showEmpty = input.recentTotal == 0 && left >= EMPTY_BLOCK_DP
-        return HomeFitPlan(key, count, showEmpty, scrollable = false)
+        return HomeFitPlan(key, count, showEmpty, scrollable = false, compact = compact)
     }
 
     /** The keys at 48dp and the recent header do not both fit: give up the least important thing first. */

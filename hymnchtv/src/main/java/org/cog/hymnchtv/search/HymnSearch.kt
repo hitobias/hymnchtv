@@ -12,6 +12,7 @@ sealed interface SearchScope {
 }
 
 /** One hit. The shown number (and 附) is always derived from [ref]; the book is never lost when two books share a number. */
+/** [title] is the lyrics page title (category included, no English note). */
 data class SearchResult(val ref: HymnRef, val title: String, val snippet: String)
 
 data class SearchPage(val results: List<SearchResult>, val hasMore: Boolean)
@@ -55,7 +56,8 @@ class HymnSearch(private val lyrics: LyricsSource, private val t2s: T2sMap = T2s
         val simplifiedLines = SnippetExtractor.lines(simplified)
         val traditional = lyrics.traditional(ref)?.let { SnippetExtractor.lines(it) }?.takeIf { it.size == simplifiedLines.size }
         val shownLines = traditional ?: simplifiedLines
-        val title = AssetHymnTitles.titleOf(shownLines.joinToString("\n")).orEmpty()
+        val shownText = shownLines.joinToString("\n")
+        val title = AssetHymnTitles.fullTitleOf(shownText) ?: AssetHymnTitles.titleOf(shownText).orEmpty()
         val snippet = if (traditional != null) SnippetExtractor.snippetFrom(traditional, hit.lineIndex) else hit.snippet
         return SearchResult(ref, title, snippet)
     }

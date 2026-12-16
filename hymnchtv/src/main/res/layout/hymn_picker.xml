@@ -28,29 +28,30 @@
         layout="@layout/picker_part_books"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="8dp" />
 
     <include
         layout="@layout/picker_part_preview"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="8dp" />
 
     <include
         layout="@layout/picker_part_keypad"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="8dp" />
 
     <include
         layout="@layout/picker_part_open"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="8dp" />
 
+    <!-- Tight: the header row is 48dp for touch but its text sits in the middle, so the visible gap above stays about 15dp -->
     <include
         layout="@layout/picker_part_recent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp" />
+        android:layout_marginTop="2dp" />
 </LinearLayout>

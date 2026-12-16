@@ -94,17 +94,14 @@ object MainChrome {
             navigationIcon?.setTint(c.onBar)
             styleTitle(this)
         }
-        val iconTint = ColorStateList.valueOf(c.onBar)
-        for (id in intArrayOf(R.id.btn_home_toc, R.id.btn_home_settings)) {
-            activity.findViewById<ImageView>(id)?.let { ImageViewCompat.setImageTintList(it, iconTint) }
-        }
+        activity.findViewById<ImageView>(R.id.btn_home_settings)?.let { ImageViewCompat.setImageTintList(it, ColorStateList.valueOf(c.onBar)) }
         activity.findViewById<View>(R.id.home_settings_badge)?.let { ViewCompat.setBackgroundTintList(it, ColorStateList.valueOf(c.accent)) }
         SystemBars.styleIcons(activity, c.isDark, SystemBars.legacyNavColor(c.isDark, solid.bar, solid.onBar))
     }
 
     /**
      * The toolbar reaches behind the status bar and pads by its size; the overlay container pads for the navigation bar
-     * (the home page pads its own bottom, so its background reaches the screen edge). A full page brings its own title bar and
+     * (the home page pads its own bottom, so its background reaches the screen edge). A full page or an overlay brings its own top row and
      * pads itself ([org.cog.hymnchtv.ui.page.PageInsets]), so while one is shown the window insets pass through untouched
      * (see [setFullPageShown]). Installs once per activity.
      */
@@ -113,6 +110,7 @@ object MainChrome {
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
             if (isFullPageShown(root)) {
                 root.setPadding(0, 0, 0, 0)
+                root.findViewById<View>(R.id.overlay_container)?.let { it.setPadding(it.paddingLeft, it.paddingTop, it.paddingRight, 0) }
                 return@setOnApplyWindowInsetsListener windowInsets
             }
             val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -127,7 +125,7 @@ object MainChrome {
         ViewCompat.requestApplyInsets(root)
     }
 
-    /** Tells the frame whether a full page (contents, settings) is shown, which then takes the insets itself. */
+    /** Tells the frame whether a full page (contents, settings) or an overlay (search, history) is shown, which then takes the insets itself. */
     @JvmStatic
     fun setFullPageShown(root: View, shown: Boolean) {
         val container = root.findViewById<View>(R.id.fragment_container) ?: return

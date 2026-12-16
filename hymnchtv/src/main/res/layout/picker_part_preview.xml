@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home picker, preview card: book name over the big number on the left, the hymn title (or a status message) on the right -->
+<!-- Home picker, preview card: the big number on the left, the hymn title over one line of detail (book, English number) beside it -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/previewArea"
@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:accessibilityLiveRegion="polite"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,29 +17,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tv_entry"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tv_book"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Hymnal.Caption" />
-
-            <TextView
-                android:id="@+id/tv_entry"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:minWidth="96dp"
-                android:textAppearance="@style/TextAppearance.Hymnal.Display" />
-        </LinearLayout>
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:minWidth="72dp"
+            android:textAppearance="@style/TextAppearance.Hymnal.Display" />
 
         <!-- Shared cell: the hymn title, or (when the number has no hymn here) a status message and where else it exists -->
         <LinearLayout
@@ -48,7 +34,6 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:gravity="end"
             android:orientation="vertical">
 
             <TextView
@@ -56,39 +41,39 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:gravity="end"
+                android:includeFontPadding="false"
                 android:maxLines="2"
-                android:textAppearance="@style/TextAppearance.Hymnal.Title" />
+                android:textAppearance="@style/TextAppearance.Hymnal.Heading" />
 
             <TextView
                 android:id="@+id/tv_preview_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:gravity="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Hymnal.Caption"
-                android:visibility="gone" />
+                android:textAppearance="@style/TextAppearance.Hymnal.Caption" />
 
-            <!-- "Also found in" / "Open instead": its label over a row of chips (scrolls sideways), shown only for a number with no hymn here; it takes the title's place so the card never grows -->
+            <!-- "Also found in" / "Open instead": its label and a row of chips (scrolls sideways) on one line, shown only for a number with no hymn here; it takes the title's place so the card never grows -->
             <LinearLayout
                 android:id="@+id/also_in_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:visibility="gone">
 
                 <TextView
                     android:id="@+id/tv_also_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:layout_marginEnd="8dp"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Hymnal.Caption" />
 
                 <HorizontalScrollView
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:scrollbars="none">
 

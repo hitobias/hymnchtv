@@ -68,6 +68,17 @@ class HymnRow(val root: View) {
         ImageViewCompat.setImageTintList(action, ColorStateList.valueOf(colors.action))
     }
 
+    /** Lets the detail line run to [lines] lines (search snippets use two). */
+    fun setDetailLines(lines: Int) {
+        sub.maxLines = lines
+    }
+
+    /** The 48dp row of the home page, where every dp counts. */
+    fun compact() {
+        root.minimumHeight = (COMPACT_DP * root.resources.displayMetrics.density).toInt()
+        tag.setPadding(tag.paddingLeft, 0, tag.paddingRight, 0)
+    }
+
     /** Shows the trailing button; call after [bind]. The listener gets the button, to anchor a menu on. */
     fun setAction(@DrawableRes icon: Int, description: CharSequence, tint: Int? = null, onClick: (View) -> Unit) {
         action.setImageResource(icon)
@@ -75,5 +86,9 @@ class HymnRow(val root: View) {
         if (tint != null) ImageViewCompat.setImageTintList(action, ColorStateList.valueOf(tint))
         action.visibility = View.VISIBLE
         action.setOnClickListener(onClick)
+    }
+
+    private companion object {
+        const val COMPACT_DP = 48
     }
 }
