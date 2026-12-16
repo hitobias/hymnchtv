@@ -55,7 +55,8 @@ tap_id playback_play; sleep 1
 
 step "share"
 adb shell input tap $((w / 2)) $((h / 2)); sleep 1
-tap_id btn_share || fail "share button"
+tap_id btn_more || fail "more button"
+tap_node 'text="(Share|分享)"' || fail "share menu item"
 wait_screen 'resolver_list|intentresolver|chooser' 20 || fail "no chooser"
 adb exec-out screencap -p > "$OUT/share.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2

@@ -34,6 +34,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
+import android.view.ContextThemeWrapper;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -50,6 +51,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.annotation.Nullable;
 import androidx.core.content.IntentCompat;
 import androidx.fragment.app.Fragment;
@@ -134,7 +136,7 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
     private SeekBar playbackSeekBar;
     private Spinner playbackSpeed;
     private CheckBox cbPlaybackLoop;
-    private CheckBox cbAutoStream;
+    private View autoStreamDot;
     private EditText edLoopCount;
 
     private RadioGroup mHymnTypesGroup;
@@ -196,9 +198,9 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
         cbPlaybackLoop = convertView.findViewById(R.id.playback_repeat);
         cbPlaybackLoop.setOnClickListener(v -> onLoopClick());
 
-        cbAutoStream = convertView.findViewById(R.id.playback_auto_stream);
-        cbAutoStream.setChecked(mContentHandler.isAutoStream());
-        cbAutoStream.setOnClickListener(v -> onAutoStreamClick());
+        autoStreamDot = convertView.findViewById(R.id.player_more_dot);
+        setAutoStreamChecked(mContentHandler.isAutoStream());
+        convertView.findViewById(R.id.btn_player_more).setOnClickListener(this::showCardMenu);
 
         edLoopCount = convertView.findViewById(R.id.repeatCount);
         edLoopCount.setOnKeyListener((v, keyCode, event) -> {
@@ -242,10 +244,6 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
 
         playbackPlay = convertView.findViewById(R.id.playback_play);
         playbackPlay.setOnClickListener(this);
-
-        View mBtnHymnSearch = convertView.findViewById(R.id.btn_hymnSearch);
-        // mBtnHymnSearch.setOnTouchListener(touchListener);
-        mBtnHymnSearch.setOnClickListener(this);
 
         mHymnTypesGroup = convertView.findViewById(R.id.hymnsGroup);
         mBtnMedia = convertView.findViewById(R.id.btn_media);
@@ -602,9 +600,6 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
         if (id == R.id.playback_play) {
             startPlay();
         }
-        else if (id == R.id.btn_hymnSearch) {
-            mContentHandler.initWebView(ContentHandler.UrlType.hymnYoutubeSearch);
-        }
         else if (id == R.id.btn_jiaochang) {
             if (!isJiaoChangAvailable) {
                 // mContentHandler.initWebView(ContentHandler.UrlType.hymnNotionSearch);
@@ -613,19 +608,34 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
         }
     }
 
-    /** The visible auto-play check box (confirm, then start); replaces the old long press on the play button. */
+    /** The card's overflow: auto-play of the next hymn (checkable) and the YouTube search. */
+    private void showCardMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(new ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Hymnal_LyricsMenu), anchor);
+        popup.inflate(R.menu.menu_player_card);
+        popup.getMenu().findItem(R.id.playerAutoNext).setChecked(mContentHandler.isAutoStream());
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.playerAutoNext) {
+                onAutoStreamClick();
+            }
+            else {
+                mContentHandler.initWebView(ContentHandler.UrlType.hymnYoutubeSearch);
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    /** Auto-play toggled from the card menu (confirm, then start); replaces the old long press on the play button. */
     private void onAutoStreamClick() {
-        if (!cbAutoStream.isChecked()) {
+        if (mContentHandler.isAutoStream()) {
             mContentHandler.setAutoStream(false);
         }
         else if (mMediaType == MediaType.HYMN_JIAOCHANG) {
-            cbAutoStream.setChecked(false);
             HymnsApp.showToastMessage(R.string.auto_stream_unsupported,
                     mContentHandler.hymnType2Text(requireContext()), MediaType.mediaType2Text(requireContext(), mMediaType));
         }
         else if (playerState == STATE_STOP) {
-            // checked again by ContentHandler.setAutoStream once the user confirms
-            cbAutoStream.setChecked(false);
+            // turned on by ContentHandler.setAutoStream once the user confirms
             confirmAutoStream();
         }
         else {
@@ -633,10 +643,10 @@ public class MediaGuiController extends Fragment implements AdapterView.OnItemSe
         }
     }
 
-    /** Reflects ContentHandler's auto-play state in the check box (no click event). */
+    /** Shows ContentHandler's auto-play state as the dot on the card's overflow button. */
     public void setAutoStreamChecked(boolean on) {
-        if (cbAutoStream != null) {
-            cbAutoStream.setChecked(on);
+        if (autoStreamDot != null) {
+            autoStreamDot.setVisibility(on ? View.VISIBLE : View.GONE);
         }
     }
 

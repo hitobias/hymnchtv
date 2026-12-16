@@ -51,14 +51,16 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
+import androidx.appcompat.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.MenuCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
@@ -183,7 +185,7 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
     private ZoomTextView lyricsTraditional;
     private TextView meterKeyView;
     private View infoRowView;
-    private ImageView favoriteStarView;
+    private ImageButton favoriteButton;
     private ImageView notesMarkView;
     /** Bumped by every applyFont: a background face load only applies if no newer choice was made meanwhile. */
     private int mFontRequest;
@@ -253,7 +255,7 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         btn_english = mConvertView.findViewById(R.id.button_english);
         btn_english.setOnClickListener(this);
 
-        for (int id : new int[]{R.id.btn_home, R.id.btn_share, R.id.btn_lyrics_media, R.id.btn_aa, R.id.btn_next, R.id.btn_more}) {
+        for (int id : new int[]{R.id.btn_home, R.id.btn_favorite, R.id.btn_add, R.id.btn_aa, R.id.btn_next, R.id.btn_more}) {
             mConvertView.findViewById(id).setOnClickListener(this);
         }
 
@@ -291,7 +293,7 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
 
         meterKeyView = mConvertView.findViewById(R.id.meter_key);
         infoRowView = mConvertView.findViewById(R.id.lyrics_info_row);
-        favoriteStarView = mConvertView.findViewById(R.id.favorite_star);
+        favoriteButton = mConvertView.findViewById(R.id.btn_favorite);
         notesMarkView = mConvertView.findViewById(R.id.notes_mark);
         lyricsEnglish = mConvertView.findViewById(R.id.lyrics_english);
 
@@ -445,7 +447,11 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         int[] frameAt = new int[2];
         text.getLocationInWindow(textAt);
         mConvertView.getLocationInWindow(frameAt);
-        int width = Math.max(1, (int) Math.ceil(layout.getLineWidth(0)));
+        // The number only: the book name follows it on the same line after an ideographic space
+        int numberEnd = text.getText().toString().indexOf('\u3000');
+        float numberWidth = numberEnd < 0 || numberEnd > layout.getLineEnd(0) ? layout.getLineWidth(0)
+                : layout.getPrimaryHorizontal(numberEnd) - layout.getLineLeft(0);
+        int width = Math.max(1, (int) Math.ceil(numberWidth));
         int height = Math.max(1, line.height());
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) anchor.getLayoutParams();
         int left = textAt[0] - frameAt[0] + text.getTotalPaddingLeft() + (int) layout.getLineLeft(0);
@@ -473,19 +479,27 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
     private void showMoreMenu(View anchor) {
         PopupMenu popup = new PopupMenu(new ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Hymnal_LyricsMenu), anchor);
         popup.inflate(R.menu.menu_lyrics_more);
+        MenuCompat.setGroupDividerEnabled(popup.getMenu(), true);
         // Hide the English entries if there are no associated English lyrics
         popup.getMenu().findItem(R.id.lyrcsEnglish).setVisible(mHymnNoEng != null);
         popup.getMenu().findItem(R.id.lyrcsEnglishDelete).setVisible(mHymnNoEng != null && hasEnglishLyrics);
-        MenuItem favorite = popup.getMenu().findItem(R.id.favorite);
-        favorite.setTitle(isFavoriteMarked() ? R.string.fav_remove : R.string.fav_add);
-        favorite.setEnabled(mContentHandler.canToggleFavorite());
-        // D-1: notes of this hymn (with the count once known) and add-to-playlist; disabled for numbers the notebook does not store
+        showHeldPopup(popup);
+    }
+
+    /** The "add" button: add to a playlist, or the notes of this hymn (with the count once known); disabled for numbers the notebook does not store. */
+    private void showAddMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(new ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Hymnal_LyricsMenu), anchor);
+        popup.inflate(R.menu.menu_lyrics_add);
         int noteCount = mContentHandler.noteCountFor(mPageHymnType, mPageHymnNo);
         boolean notebookHymn = mContentHandler.hasNotebookHymn();
         MenuItem notes = popup.getMenu().findItem(R.id.notes);
         notes.setTitle(noteCount > 0 ? getString(R.string.notes_menu_count, noteCount) : getString(R.string.notes_menu));
         notes.setEnabled(notebookHymn);
         popup.getMenu().findItem(R.id.addToPlaylist).setEnabled(notebookHymn);
+        showHeldPopup(popup);
+    }
+
+    private void showHeldPopup(PopupMenu popup) {
         popup.setOnMenuItemClickListener(item -> mContentHandler.onLyricsAction(item.getItemId()));
         // The toolbars must not fade away under an open menu
         mContentHandler.setChromeHeld(true);
@@ -503,11 +517,11 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         else if (id == R.id.btn_home) {
             mContentHandler.onLyricsAction(R.id.home);
         }
-        else if (id == R.id.btn_share) {
-            mContentHandler.onLyricsAction(R.id.lyrcsShare);
+        else if (id == R.id.btn_favorite) {
+            mContentHandler.onLyricsAction(R.id.favorite);
         }
-        else if (id == R.id.btn_lyrics_media) {
-            mContentHandler.onLyricsAction(R.id.media_config);
+        else if (id == R.id.btn_add) {
+            showAddMenu(v);
         }
         else if (id == R.id.btn_next) {
             mContentHandler.onLyricsAction(R.id.btn_next);
@@ -556,6 +570,7 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         int lyricsNo = mHymnScoreInfo[0];
         mPageHymnType = hymnType;
         mPageHymnNo = lyricsNo;
+        updateFavoriteButton();
         isErGe = HYMN_ER.equals(hymnType);
 
         switch (hymnType) {
@@ -825,7 +840,6 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         int accent = mPalette.getAccentColor();
         view.setTextColor(mPalette.getTextColor());
         meterKeyView.setTextColor(accent);
-        ImageViewCompat.setImageTintList(favoriteStarView, ColorStateList.valueOf(accent));
         ImageViewCompat.setImageTintList(notesMarkView, ColorStateList.valueOf(accent));
         view.setLinkTextColor(accent);
         view.setHighlightColor((accent & 0x00FFFFFF) | 0x40000000);
@@ -1033,14 +1047,21 @@ public class ContentView extends Fragment implements ZoomTextView.ZoomTextListen
         return mContentHandler.isFavoriteMarked(mPageHymnType, mPageHymnNo);
     }
 
-    /** The row shows the key and time signature, the notes mark and/or the favourite star; it is hidden when it has none. */
+    /** The row shows the key and time signature and/or the notes mark; it is hidden when it has none. The heart is on the top bar. */
     private void updateInfoRow() {
-        boolean marked = isFavoriteMarked();
         boolean hasNotes = mContentHandler.noteCountFor(mPageHymnType, mPageHymnNo) > 0;
-        favoriteStarView.setVisibility(marked ? View.VISIBLE : View.GONE);
         notesMarkView.setVisibility(hasNotes ? View.VISIBLE : View.GONE);
         boolean hasKey = meterKeyView.getVisibility() == View.VISIBLE;
-        infoRowView.setVisibility(hasKey || marked || hasNotes ? View.VISIBLE : View.GONE);
+        infoRowView.setVisibility(hasKey || hasNotes ? View.VISIBLE : View.GONE);
+        updateFavoriteButton();
+    }
+
+    /** Heart: filled while this hymn is a favourite; disabled until the state is known. */
+    private void updateFavoriteButton() {
+        boolean marked = isFavoriteMarked();
+        favoriteButton.setImageResource(marked ? R.drawable.ic_sym_favorite : R.drawable.ic_sym_favorite_border);
+        favoriteButton.setContentDescription(getString(marked ? R.string.fav_remove : R.string.fav_add));
+        favoriteButton.setEnabled(mContentHandler.canToggleFavorite(mPageHymnType, mPageHymnNo));
     }
 
     /** The next button shows the queued hymn (H5 slot): a dot on the arrow and the hymn's name for TalkBack. */

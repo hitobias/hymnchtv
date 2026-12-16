@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!-- Lyrics page player card. Colours come from PlayerCardStyle (UiTokens); every control is at least 48dp high and the
-     rows hold at 320dp. Rows: title + auto-next, time + progress, repeat + play + speed, media sources. -->
+     rows hold at 320dp. Rows: title + overflow + collapse, time + progress, repeat + play + speed, media sources. -->
 <org.cog.hymnchtv.ui.player.GlassFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/playerUi"
@@ -74,15 +74,30 @@
                     android:textAppearance="@style/TextAppearance.Hymnal.Body"
                     android:textColor="?attr/colorOnSurface" />
 
-                <!-- Auto-play the next hymn after this one (was: long-press the play button) -->
-                <CheckBox
-                    android:id="@+id/playback_auto_stream"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:minHeight="48dp"
-                    android:text="@string/c_auto_stream"
-                    android:textAppearance="@style/TextAppearance.Hymnal.Caption"
-                    android:textColor="?attr/colorOnSurface" />
+                <!-- Card overflow: auto-next (checkable) and the YouTube search; the dot shows auto-next is on -->
+                <FrameLayout
+                    android:layout_width="48dp"
+                    android:layout_height="48dp">
+
+                    <ImageButton
+                        android:id="@+id/btn_player_more"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@null"
+                        android:contentDescription="@string/c_player_more"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_sym_more_vert" />
+
+                    <View
+                        android:id="@+id/player_more_dot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="10dp"
+                        android:importantForAccessibility="no"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <ImageButton
                     android:id="@+id/btn_player_collapse"

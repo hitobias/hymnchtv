@@ -6,4 +6,5 @@
     <item name="lyrcsTextSizeDec" type="id" />
     <item name="media_config" type="id" />
     <item name="lyrcsShare" type="id" />
+    <item name="favorite" type="id" />
 </resources>

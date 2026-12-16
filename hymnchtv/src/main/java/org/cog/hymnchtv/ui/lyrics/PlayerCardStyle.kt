@@ -20,8 +20,8 @@ import org.cog.hymnchtv.ui.player.GlassFrameLayout
 
 /**
  * Paints the lyrics page player card from [UiTokens] (visual redesign spec section 6): `surface` (the glass tint) card, `accent` play
- * disc, repeat and speed as `surfaceTone` chips, source selector as segmented buttons (unselected `surfaceTone`/`onSurface`,
- * selected `accent`/`onAccent`, unavailable outlined with the disabled text colour), seek bar `accent` over an
+ * disc, repeat and speed as `surfaceTone` chips, source selector as four chips (idle `surfaceRaised`/`onSurface`,
+ * selected `surfaceTone`/`accent`, unavailable `disabledSurface`/disabled text colour; only the play disc is solid accent), seek bar `accent` over an
  * `onSurfaceMuted` track at alpha 0.3.
  */
 object PlayerCardStyle {
@@ -45,9 +45,12 @@ object PlayerCardStyle {
         card.findViewById<TextView>(R.id.playback_position).setTextColor(tokens.onSurfaceMuted)
         card.findViewById<TextView>(R.id.playback_duration).setTextColor(tokens.onSurfaceMuted)
         card.findViewById<EditText>(R.id.repeatCount).setTextColor(tokens.onSurface)
-        tintCheck(card.findViewById<CheckBox>(R.id.playback_auto_stream), tokens, tokens.onSurface)
         tintCheck(card.findViewById<CheckBox>(R.id.playback_repeat), tokens, tokens.onSurface)
-        card.findViewById<TextView>(R.id.playback_auto_stream).setTextColor(tokens.onSurface)
+        card.findViewById<ImageButton>(R.id.btn_player_more).imageTintList = ColorStateList.valueOf(tokens.onSurface)
+        card.findViewById<View>(R.id.player_more_dot).background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(tokens.accent)
+        }
 
         card.findViewById<SeekBar>(R.id.playback_seekbar).apply {
             progressTintList = ColorStateList.valueOf(tokens.accent)
@@ -65,23 +68,18 @@ object PlayerCardStyle {
     fun styleSources(card: View, tokens: UiTokens, available: BooleanArray) {
         val density = card.resources.displayMetrics.density
         styleMediaEmpty(card, tokens, available)
-        card.findViewById<ImageButton>(R.id.btn_hymnSearch).apply {
-            background = shape(tokens.surfaceTone, density)
-            imageTintList = ColorStateList.valueOf(tokens.onSurface)
-        }
         SOURCE_IDS.forEachIndexed { i, id ->
             val usable = available.getOrElse(i) { true }
             card.findViewById<TextView>(id).apply {
-                // Unavailable sources are flat outlined chips with the disabled text colour; no underline either way
-                background = chip(if (usable) tokens.surfaceTone else tokens.disabledSurface, tokens.accent, density,
-                    if (usable) null else tokens.outline)
+                // Idle: borderless light chip; selected: surfaceTone with accent text; unavailable: disabled colours. No underline
+                background = chip(if (usable) tokens.surfaceRaised else tokens.disabledSurface, tokens.surfaceTone, density)
                 (this as? CompoundButton)?.buttonDrawable = null
                 gravity = Gravity.CENTER
                 paint.isUnderlineText = false
                 setTextColor(
                     ColorStateList(
                         arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                        intArrayOf(tokens.onAccent, if (usable) tokens.onSurface else tokens.disabledOnSurface),
+                        intArrayOf(tokens.accent, if (usable) tokens.onSurface else tokens.disabledOnSurface),
                     ),
                 )
             }
@@ -120,15 +118,14 @@ object PlayerCardStyle {
         card.findViewById<View>(R.id.playback_speed).background = shape(tokens.surfaceTone, density)
     }
 
-    private fun chip(idle: Int, checked: Int, density: Float, idleStroke: Int?) = StateListDrawable().apply {
+    private fun chip(idle: Int, checked: Int, density: Float) = StateListDrawable().apply {
         addState(intArrayOf(android.R.attr.state_checked), shape(checked, density))
-        addState(intArrayOf(), shape(idle, density, idleStroke))
+        addState(intArrayOf(), shape(idle, density))
     }
 
-    private fun shape(color: Int, density: Float, stroke: Int? = null) = GradientDrawable().apply {
+    private fun shape(color: Int, density: Float) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = CHIP_RADIUS_DP * density
-        if (stroke != null) setStroke(density.toInt().coerceAtLeast(1), stroke)
     }
 
     private fun tintCheck(box: CompoundButton, tokens: UiTokens, color: Int) {

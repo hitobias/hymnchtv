@@ -56,14 +56,13 @@ class JumpPanelTest : JumpTestBase() {
 
     @Test
     @QuickTest
-    fun jumpIsTheSecondOverflowEntryAndOpensThePanelInJumpMode() {
+    fun jumpIsTheFirstOverflowEntryAndOpensThePanelInJumpMode() {
         launch(MainActivity.HYMN_DB, 5).use { s ->
             s.revealChrome()
             s.onActivity { it.setChromeHeld(true) }
             onView(withId(R.id.btn_more)).perform(click())
             val menu = android.widget.PopupMenu(ctx, View(ctx)).apply { inflate(R.menu.menu_lyrics_more) }.menu
-            assertThat(menu.getItem(0).itemId).isEqualTo(R.id.home)
-            assertThat(menu.getItem(1).itemId).isEqualTo(R.id.lyricsJump)
+            assertThat(menu.getItem(0).itemId).isEqualTo(R.id.lyricsJump)
             onView(withText(R.string.jump_menu)).inRoot(isPlatformPopup()).perform(click())
             awaitTop("the jump panel") { (it.supportFragmentManager.findFragmentByTag(JumpPanelFragment.TAG) as JumpPanelFragment?)?.view != null }
             inPanel { v ->

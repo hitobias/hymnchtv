@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.view.View
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.widget.CheckBox
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -94,8 +93,8 @@ class LyricsTopBarTest {
     @QuickTest
     fun topBarButtonsAreShown() {
         launch().use {
-            // Six buttons at any width: home, share, media, Aa, next, more
-            listOf(R.id.btn_home, R.id.btn_share, R.id.btn_lyrics_media, R.id.btn_aa, R.id.btn_next, R.id.btn_more).forEach { id ->
+            // Six buttons at any width: home, favourite, add, Aa, next, more
+            listOf(R.id.btn_home, R.id.btn_favorite, R.id.btn_add, R.id.btn_aa, R.id.btn_next, R.id.btn_more).forEach { id ->
                 onView(withId(id)).check(matches(isDisplayed()))
             }
         }
@@ -105,7 +104,7 @@ class LyricsTopBarTest {
     @QuickTest
     fun topBarButtonsAreNamedIconsWithoutVisibleWords() {
         launch().use { s ->
-            val ids = listOf(R.id.btn_home, R.id.btn_share, R.id.btn_lyrics_media, R.id.btn_next, R.id.btn_more)
+            val ids = listOf(R.id.btn_home, R.id.btn_favorite, R.id.btn_add, R.id.btn_next, R.id.btn_more)
             s.onActivity { a ->
                 val page = page(a)!!
                 ids.forEach { id ->
@@ -116,8 +115,8 @@ class LyricsTopBarTest {
                 val aa = page.findViewById<TextView>(R.id.btn_aa)
                 assertThat(aa.text.toString()).isEqualTo("Aa")
                 assertThat(aa.contentDescription.toString()).isEqualTo(a.getString(R.string.c_aa_title))
-                assertThat(page.findViewById<View>(R.id.btn_lyrics_media).contentDescription.toString())
-                    .isEqualTo(a.getString(R.string.c_lyrics_media))
+                assertThat(page.findViewById<View>(R.id.btn_add).contentDescription.toString())
+                    .isEqualTo(a.getString(R.string.c_lyrics_add))
             }
         }
     }
@@ -136,19 +135,15 @@ class LyricsTopBarTest {
     }
 
     @Test
-    fun homeIsTheFirstOverflowEntryAndLeavesTheLyricsPage() {
-        launch().use { scenario ->
-            onView(withId(R.id.btn_more)).perform(click())
-            val menu = android.widget.PopupMenu(ctx, android.view.View(ctx)).apply { inflate(R.menu.menu_lyrics_more) }.menu
-            assertThat(menu.getItem(0).itemId).isEqualTo(R.id.home)
-            assertThat(ctx.getString(R.string.home)).isNotEmpty()
-            onView(withText(R.string.home)).inRoot(isPlatformPopup()).perform(click())
-            val end = SystemClock.uptimeMillis() + 5_000
-            while (scenario.state != androidx.lifecycle.Lifecycle.State.DESTROYED) {
-                check(SystemClock.uptimeMillis() < end) { "lyrics page did not finish" }
-                SystemClock.sleep(50)
-            }
-        }
+    fun overflowHasThreeGroupsAndNoEntryThatHasAButton() {
+        val menu = android.widget.PopupMenu(ctx, android.view.View(ctx)).apply { inflate(R.menu.menu_lyrics_more) }.menu
+        val groups = (0 until menu.size()).map { menu.getItem(it) }.groupBy { it.groupId }.values.map { g -> g.map { it.itemId } }
+        assertThat(groups).containsExactly(
+            listOf(R.id.lyricsJump, R.id.lyrcsShare, R.id.media_config),
+            listOf(R.id.scoreColorChange, R.id.readingSettings, R.id.menutoggle),
+            listOf(R.id.lyrcsEnglish, R.id.lyrcsEnglishDelete, R.id.help),
+        ).inOrder()
+        listOf(R.id.home, R.id.favorite, R.id.notes, R.id.addToPlaylist).forEach { assertThat(menu.findItem(it)).isNull() }
     }
 
     @Test
@@ -156,7 +151,7 @@ class LyricsTopBarTest {
     fun overflowListsTheEntriesWithoutAButton() {
         launch().use {
             onView(withId(R.id.btn_more)).perform(click())
-            listOf(R.string.c_lyrics_score_color, R.string.reading_settings, R.string.menu_media_ui_toggle, R.string.help, R.string.home).forEach { s ->
+            listOf(R.string.jump_menu, R.string.c_lyrics_share, R.string.c_lyrics_media, R.string.c_lyrics_score_color, R.string.reading_settings, R.string.menu_media_ui_toggle, R.string.help).forEach { s ->
                 onView(withText(s)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
             }
         }
@@ -247,18 +242,18 @@ class LyricsTopBarTest {
     }
 
     @Test
-    fun autoPlayCheckBoxFollowsTheAutoStreamState() {
+    fun autoPlayDotFollowsTheAutoStreamState() {
         launch().use { scenario ->
-            // The card starts collapsed as the capsule: expand it to reach the check box
+            // The card starts collapsed as the capsule: expand it to reach the overflow button
             scenario.onActivity { it.playerSheet.expand(true) }
             SystemClock.sleep(600)
-            onView(withId(R.id.playback_auto_stream)).check(matches(isDisplayed()))
-            val box = scenario.read { it.findViewById<CheckBox>(R.id.playback_auto_stream) }
-            assertThat(box.isChecked).isFalse()
+            onView(withId(R.id.btn_player_more)).check(matches(isDisplayed()))
+            fun dot() = scenario.read { it.findViewById<View>(R.id.player_more_dot).visibility }
+            assertThat(dot()).isEqualTo(View.GONE)
             scenario.onActivity { it.setAutoStream(true) }
-            assertThat(scenario.read { it.findViewById<CheckBox>(R.id.playback_auto_stream).isChecked }).isTrue()
+            assertThat(dot()).isEqualTo(View.VISIBLE)
             scenario.onActivity { it.setAutoStream(false) }
-            assertThat(scenario.read { it.findViewById<CheckBox>(R.id.playback_auto_stream).isChecked }).isFalse()
+            assertThat(dot()).isEqualTo(View.GONE)
         }
     }
 }

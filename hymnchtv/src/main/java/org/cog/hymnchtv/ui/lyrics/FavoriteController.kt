@@ -33,6 +33,9 @@ class FavoriteController(
     /** Only when the state is known, so the menu text always matches what the action will do. */
     fun canToggle(): Boolean = current != null && marked != null
 
+    /** [canToggle] for the page that shows [type]/[no]: only the current hymn's page may toggle. */
+    fun canToggle(type: String?, no: Int): Boolean = canToggle() && current == HymnKey.ofOrNull(type, no)
+
     fun onHymnChanged(type: String?, no: Int) {
         if (destroyed) return
         val key = HymnKey.ofOrNull(type, no)

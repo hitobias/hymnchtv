@@ -49,7 +49,7 @@ class NoLongPressTest {
         }
         ActivityScenario.launch<ContentHandler>(Intent(ctx, ContentHandler::class.java).putExtras(extras)).use { scenario ->
             val ids = intArrayOf(
-                R.id.playback_play, R.id.btn_hymnSearch, R.id.btn_media, R.id.btn_jiaochang, R.id.btn_changshi,
+                R.id.playback_play, R.id.btn_player_more, R.id.btn_media, R.id.btn_jiaochang, R.id.btn_changshi,
                 R.id.button_ts, R.id.button_english, R.id.button_mode,
             )
             val end = SystemClock.uptimeMillis() + 10_000

@@ -171,10 +171,7 @@ class FrostedPlayerTest : LyricsTestBase() {
                 val tokens = a.playerTokens
                 val glass = a.card().glass!!
                 assertThat(glass.tint).isEqualTo(tokens.surface)
-                listOf(R.id.hymn_info, R.id.playback_auto_stream).forEach {
-                    val view = a.card().findViewById<TextView>(it)
-                    assertThat(view.currentTextColor).isEqualTo(tokens.onSurface)
-                }
+                assertThat(a.card().findViewById<TextView>(R.id.hymn_info).currentTextColor).isEqualTo(tokens.onSurface)
             }
         }
     }

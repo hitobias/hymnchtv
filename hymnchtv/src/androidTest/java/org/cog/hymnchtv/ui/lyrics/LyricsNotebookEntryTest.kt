@@ -52,25 +52,25 @@ class LyricsNotebookEntryTest : LyricsTestBase() {
         ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<NotebookPageActivity>().forEach { it.finish() }
     }
 
-    @Test @QuickTest fun theMenuShowsTheNoteCountAndOpensTheNotesPage() {
+    @Test @QuickTest fun theAddMenuShowsTheNoteCountAndOpensTheNotesPage() {
         NotebookTestSupport.addNote(db5, "一")
         NotebookTestSupport.addNote(db5, "二")
         launch(MainActivity.HYMN_DB, 5).use { s ->
             s.await("note count known") { it.noteCountFor(MainActivity.HYMN_DB, 5) == 2 }
             s.revealChrome()
-            onView(withId(R.id.btn_more)).perform(click())
+            onView(withId(R.id.btn_add)).perform(click())
             onView(withText(ctx.getString(R.string.notes_menu_count, 2))).inRoot(isPlatformPopup()).perform(click())
             FragmentHost.eventually { assertThat(notebookPageResumed()).isTrue() }
             closeNotebookPages()
         }
     }
 
-    @Test fun withoutNotesTheMenuSaysNotesAndTheMarkIsHidden() {
+    @Test fun withoutNotesTheAddMenuSaysNotesAndTheMarkIsHidden() {
         launch(MainActivity.HYMN_DB, 5).use { s ->
             s.await("note count known") { it.noteCountFor(MainActivity.HYMN_DB, 5) == 0 }
             assertThat(s.read { page(it)!!.findViewById<View>(R.id.notes_mark).visibility }).isEqualTo(View.GONE)
             s.revealChrome()
-            onView(withId(R.id.btn_more)).perform(click())
+            onView(withId(R.id.btn_add)).perform(click())
             onView(withText(R.string.notes_menu)).inRoot(isPlatformPopup()).perform(click())
             FragmentHost.eventually { assertThat(notebookPageResumed()).isTrue() }
             closeNotebookPages()
@@ -89,12 +89,12 @@ class LyricsNotebookEntryTest : LyricsTestBase() {
         }
     }
 
-    @Test @QuickTest fun addToPlaylistFromTheMenu() {
+    @Test @QuickTest fun addToPlaylistFromTheAddMenu() {
         val sunday = NotebookTestSupport.playlist("主日")
         launch(MainActivity.HYMN_DB, 5).use { s ->
             s.await("hymn known") { it.hasNotebookHymn() }
             s.revealChrome()
-            onView(withId(R.id.btn_more)).perform(click())
+            onView(withId(R.id.btn_add)).perform(click())
             onView(withText(R.string.playlist_menu_add)).inRoot(isPlatformPopup()).perform(click())
             onView(withText("主日")).inRoot(isDialog()).perform(click())
             FragmentHost.eventually { assertThat(NotebookTestSupport.items(sunday.id)).containsExactly(db5) }
