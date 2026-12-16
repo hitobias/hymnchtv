@@ -77,6 +77,7 @@ class HymnRow(val root: View) {
     fun compact() {
         root.minimumHeight = (COMPACT_DP * root.resources.displayMetrics.density).toInt()
         tag.setPadding(tag.paddingLeft, 0, tag.paddingRight, 0)
+        root.setPadding(root.paddingLeft, 0, root.paddingRight, 0)
     }
 
     /** Shows the trailing button; call after [bind]. The listener gets the button, to anchor a menu on. */

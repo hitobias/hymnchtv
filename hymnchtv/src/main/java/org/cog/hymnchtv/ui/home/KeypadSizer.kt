@@ -93,7 +93,7 @@ class KeypadSizer(
 
     private var compactApplied = false
 
-    /** Tightens the gaps (8 to 4dp) and the preview's padding (10 to 2dp): [HomeFit.COMPACT_SAVING_DP] in all. */
+    /** Tightens the gaps (8 to 4dp) and the preview's top and bottom padding (10 to 2dp): [HomeFit.COMPACT_SAVING_DP] in all. */
     private fun setCompact(compact: Boolean, density: Float) {
         if (compact == compactApplied) return
         compactApplied = compact
@@ -102,7 +102,7 @@ class KeypadSizer(
             (v.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp -> lp.topMargin = gap; v.layoutParams = lp }
         }
         val pad = ((if (compact) COMPACT_PAD_DP else NORMAL_PAD_DP) * density).toInt()
-        views.previewArea.setPadding(pad, pad, pad, pad)
+        views.previewArea.run { setPadding(paddingLeft, pad, paddingRight, pad) }
     }
 
     /** Last resort: while the page scrolls, the Open row stays at the viewport's bottom edge (above the navigation bar). */
