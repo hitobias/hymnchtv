@@ -122,7 +122,7 @@ class HymnPickerTest {
         entryShows("3")
     }
 
-    @Test fun englishNumberPreviewsItsChineseHymnAndOffersTheOtherCandidate() = launch {
+    @Test fun englishNumberPreviewsItsChineseHymnAndOffersTheOtherCandidate() = PickerTestSupport.launchOnTallPhone {
         pick(R.id.bs_english)
         type("1")
         entryShows("1")

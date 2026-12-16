@@ -74,7 +74,7 @@ class HistoryFragmentTest {
 
     @Test @QuickTest fun recentRowsShowAtMostFiveNewestFirst() {
         PickerTestSupport.resetHistory(*records(12))
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
                     val chips = a.findViewById<android.widget.LinearLayout>(R.id.recent_chips)
@@ -91,7 +91,7 @@ class HistoryFragmentTest {
 
     @Test @QuickTest fun emptyHistoryShowsTheEmptyStateAndKeepsTheAllHistoryEntry() {
         PickerTestSupport.resetHistory()
-        PickerTestSupport.launch { scenario ->
+        PickerTestSupport.launchOnTallPhone { scenario ->
             FragmentHost.eventually {
                 scenario.onActivity { a ->
                     assertThat(a.findViewById<View>(R.id.recentArea).visibility).isEqualTo(View.VISIBLE)
@@ -178,7 +178,7 @@ class HistoryFragmentTest {
 
     @Test fun chipLongPressRemovesTheRecordAfterConfirmation() {
         PickerTestSupport.resetHistory(*records(1))
-        PickerTestSupport.launch {
+        PickerTestSupport.launchOnTallPhone {
             val row = allOf(withId(R.id.row_no), withText(numberOf(1)))
             FragmentHost.eventually { onView(row).check(matches(withEffectiveVisibility(androidx.test.espresso.matcher.ViewMatchers.Visibility.VISIBLE))) }
             onView(row).perform(scrollTo(), longClick())
