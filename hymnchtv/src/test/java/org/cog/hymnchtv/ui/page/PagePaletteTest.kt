@@ -7,6 +7,7 @@ import org.cog.hymnchtv.reading.background.BackgroundPolicy
 import org.cog.hymnchtv.reading.background.BackgroundPreset
 import org.cog.hymnchtv.reading.background.UiTokens
 import org.cog.hymnchtv.reading.background.Wcag
+import org.cog.hymnchtv.ui.row.HymnRowColors
 import org.junit.Test
 
 /** The colours of the settings and contents pages (spec 5a): derived from the home background, every text at least 4.5:1. */
@@ -34,6 +35,14 @@ class PagePaletteTest {
             assertWithMessage("$name $label on page").that(Wcag.contrast(color, p.page)).isAtLeast(4.5)
         }
         assertWithMessage("$name onAccent").that(Wcag.contrast(p.onAccent, p.accent)).isAtLeast(4.5)
+    }
+
+    @Test
+    fun hymnRowTextMeetsAa() = forEachPalette { name, p ->
+        val c = HymnRowColors.from(p)
+        assertWithMessage("$name tag").that(Wcag.contrast(c.onTag, c.tag)).isAtLeast(4.5)
+        assertWithMessage("$name title").that(Wcag.contrast(c.title, p.card)).isAtLeast(4.5)
+        assertWithMessage("$name sub").that(Wcag.contrast(c.sub, p.card)).isAtLeast(4.5)
     }
 
     @Test

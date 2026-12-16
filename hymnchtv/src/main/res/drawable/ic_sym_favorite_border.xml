@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Favourite heart, outlined, 24dp, in the Material Symbols Rounded style; tinted in code -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M480,840 L422,788 Q321,697 255,631 Q189,565 150,512.500 Q111,460 95.500,416 Q80,372 80,326 Q80,232 143,169 Q206,106 300,106 Q352,106 399,128 Q446,150 480,190 Q514,150 561,128 Q608,106 660,106 Q754,106 817,169 Q880,232 880,326 Q880,372 864.500,416 Q849,460 810,512.500 Q771,565 705,631 Q639,697 538,788 Z M480,732 Q576,646 638,584.500 Q700,523 736,477.500 Q772,432 786,396.500 Q800,361 800,326 Q800,266 760,226 Q720,186 660,186 Q613,186 573,212.500 Q533,239 518,280 L442,280 Q427,239 387,212.500 Q347,186 300,186 Q240,186 200,226 Q160,266 160,326 Q160,361 174,396.500 Q188,432 224,477.500 Q260,523 322,584.500 Q384,646 480,732 Z" />
+</vector>

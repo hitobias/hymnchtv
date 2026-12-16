@@ -6,6 +6,21 @@
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/color_primary_dark</item>
         <item name="colorSecondary">@color/color_accent</item>
+        <!-- Warm neutrals: without them Material falls back to its lavender surfaces (1.7.0) -->
+        <item name="colorSurface">@color/dialog_surface</item>
+        <item name="colorOnSurface">@color/dialog_on_surface</item>
+        <item name="colorSurfaceVariant">@color/dialog_tonal</item>
+        <item name="colorOnSurfaceVariant">@color/dialog_on_surface_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerLow">@color/dialog_surface</item>
+        <item name="colorSurfaceContainer">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/dialog_tonal</item>
+        <item name="colorSecondaryContainer">@color/dialog_tonal</item>
+        <item name="colorOnSecondaryContainer">@color/dialog_on_tonal</item>
+        <item name="colorOutline">@color/dialog_on_surface_muted</item>
+        <item name="colorOutlineVariant">@color/dialog_tonal</item>
+        <item name="android:colorBackground">@color/dialog_surface</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.Hymnal</item>
@@ -24,6 +39,21 @@
         <item name="colorPrimary">@color/color_primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/color_accent</item>
+        <!-- Warm neutrals: without them Material falls back to its lavender surfaces (1.7.0) -->
+        <item name="colorSurface">@color/dialog_surface</item>
+        <item name="colorOnSurface">@color/dialog_on_surface</item>
+        <item name="colorSurfaceVariant">@color/dialog_tonal</item>
+        <item name="colorOnSurfaceVariant">@color/dialog_on_surface_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerLow">@color/dialog_surface</item>
+        <item name="colorSurfaceContainer">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/dialog_tonal</item>
+        <item name="colorSecondaryContainer">@color/dialog_tonal</item>
+        <item name="colorOnSecondaryContainer">@color/dialog_on_tonal</item>
+        <item name="colorOutline">@color/dialog_on_surface_muted</item>
+        <item name="colorOutlineVariant">@color/dialog_tonal</item>
+        <item name="android:colorBackground">@color/dialog_surface</item>
         <item name="listItemRow">@style/RowList.Light</item>
         <item name="listItemRadio">@style/RadioListItem.Light</item>
         <item name="android:windowBackground">@drawable/dialog_card_bg</item>

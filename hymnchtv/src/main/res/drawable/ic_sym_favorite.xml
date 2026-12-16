@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Favourite heart, filled, 24dp, in the Material Symbols Rounded style; tinted in code -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M480,840 L422,788 Q321,697 255,631 Q189,565 150,512.500 Q111,460 95.500,416 Q80,372 80,326 Q80,232 143,169 Q206,106 300,106 Q352,106 399,128 Q446,150 480,190 Q514,150 561,128 Q608,106 660,106 Q754,106 817,169 Q880,232 880,326 Q880,372 864.500,416 Q849,460 810,512.500 Q771,565 705,631 Q639,697 538,788 Z" />
+</vector>

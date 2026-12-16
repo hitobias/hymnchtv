@@ -23,6 +23,15 @@ class AssetHymnTitlesTest {
     }
 
     @Test
+    fun fullTitleIsTheLyricsPageTitle() {
+        assertThat(titles.lookupFull(HYMN_DB, 1)).isEqualTo("颂赞三一神－祂的计划")
+        assertThat(titles.lookupFull(HYMN_YB, 1)).isEqualTo(titles.lookupFull(HYMN_BB, 876))
+        assertThat(titles.lookupFull(HYMN_DB, 9999)).isNull()
+        assertThat(AssetHymnTitles.fullTitleOf("1")).isNull()
+        assertThat(AssetHymnTitles.fullTitleOf("1\n \n8686")).isNull()
+    }
+
+    @Test
     fun missingHymnIsNull() {
         assertThat(titles.lookup(HYMN_DB, 9999)).isNull()
         assertThat(titles.lookup(HYMN_DB, 0)).isNull()
